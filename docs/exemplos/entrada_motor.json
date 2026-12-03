@@ -1,0 +1,105 @@
+[
+  {
+    "tipo_exame": "abdome_total",
+    "estrutura_anatomica": "figado",
+    "campo": "parenquima_hepatico",
+    "opcoes": {
+      "identificador": "esteatose",
+      "campos_filhos": [
+        {
+          "identificador": "graduacao_esteatose",
+          "opcoes": {
+            "identificador": "grau_i"
+          }
+        },
+        {
+          "identificador": "dimensoes_aumentadas_esteatose",
+          "opcoes": {
+            "identificador": "true"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tipo_exame": "abdome_total",
+    "estrutura_anatomica": "figado",
+    "campo": "hemangiomas",
+    "placeholders": [
+      {
+        "dimensao": "6,0",
+        "segmento": "VI"
+      },
+      {
+        "dimensao": "3,0",
+        "segmento": "I"
+      }
+    ]
+  },
+  {
+    "tipo_exame": "abdome_total",
+    "estrutura_anatomica": "figado",
+    "campo": "nodulos",
+    "placeholders": [
+      {
+        "dimensao_1": "2,0",
+        "dimensao_2": "3,0",
+        "dimensao_3": "6,0",
+        "ecogenicidade": "hipoecogênica",
+        "segmento": "VI",
+        "contorno": "lobulados"
+      }
+    ]
+  },
+  {
+    "tipo_exame": "abdome_total",
+    "estrutura_anatomica": "veia_porta",
+    "campo": "condicoes",
+    "opcoes": {
+      "identificador": "aumentada"
+    },
+    "placeholders": [
+      {
+        "dimensao": "6,0"
+      }
+    ]
+  },
+  {
+    "tipo_exame": "abdome_total",
+    "estrutura_anatomica": "vias_biliares",
+    "campo": "condicoes",
+    "opcoes": {
+      "identificador": "dilatado"
+    },
+    "placeholders": [
+      {
+        "graduacao": "Leve",
+        "tipo": [
+          "intra-hepática",
+          "extra-hepática"
+        ]
+      }
+    ]
+  },
+  {
+    "tipo_exame": "abdome_total",
+    "estrutura_anatomica": "vias_biliares",
+    "campo": "coledoco",
+    "opcoes": {
+      "identificador": "true"
+    },
+    "placeholders": [
+      {
+        "dimensao": "3,0"
+      }
+    ]
+  },
+  {
+    "tipo_exame": "abdome_total",
+    "estrutura_anatomica": "pancreas",
+    "campo": "morfologia_ecotextura",
+    "opcoes": {
+      "identificador": "heterogeneo"
+    }
+  }
+]

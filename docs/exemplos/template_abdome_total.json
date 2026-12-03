@@ -1,0 +1,363 @@
+{
+  "identificador": "abdome_total",
+  "opiniao_padrao": "Estudo ultrassonográfico sem alterações significativas.",
+  "estruturas_anatomicas": [
+    {
+      "identificador": "figado",
+      "campos": [
+        {
+          "identificador": "parenquima_hepatico",
+          "tipo_campo": "selecao_unica",
+          "opcoes": {
+            "normal": {
+              "constatacoes": {
+                "analise": "Fígado com forma, dimensões e contornos preservados. Parênquima hepático com ecotextura homogênea.",
+                "opiniao": ""
+              }
+            },
+            "hepatomegalia": {
+              "campos_filhos": [
+                {
+                  "identificador": "dimensoes_hepatomegalia",
+                  "tipo_campo": "selecao_unica",
+                  "opcoes": {
+                    "custa_lobo_direito": {
+                      "constatacoes": {
+                        "analise": "Fígado de contornos preservados e dimensões aumentadas à custa do lobo direito. Parênquima hepático com ecotextura homogênea.",
+                        "opiniao": "Hepatomegalia à custa do lobo direito."
+                      }
+                    },
+                    "custa_lobo_esquerdo": {
+                      "constatacoes": {
+                        "analise": "Fígado de contornos preservados e dimensões aumentadas à custa do lobo esquerdo. Parênquima hepático com ecotextura homogênea.",
+                        "opiniao": "Hepatomegalia à custa do lobo esquerdo."
+                      }
+                    },
+                    "difusa": {
+                      "constatacoes": {
+                        "analise": "Fígado de contornos preservados e dimensões difusamente aumentadas. Parênquima hepático com ecotextura homogênea.",
+                        "opiniao": "Hepatomegalia difusa."
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "esteatose": {
+              "campos_filhos": [
+                {
+                  "identificador": "dimensoes_aumentadas_esteatose",
+                  "tipo_campo": "selecao_unica",
+                  "opcoes": {
+                    "false": {
+                      "constatacoes": {
+                        "analise": "Fígado com forma, dimensões e contornos preservados. Parênquima hepático com ecotextura homogênea.",
+                        "opiniao": ""
+                      }
+                    },
+                    "true": {
+                      "constatacoes": {
+                        "analise": "Fígado de dimensões aumentadas e bordos rombos. Parênquima hepático com ecotextura homogênea.",
+                        "opiniao": ""
+                      }
+                    }
+                  }
+                },
+                {
+                  "identificador": "graduacao_esteatose",
+                  "tipo_campo": "selecao_unica",
+                  "opcoes": {
+                    "nao_graduar": {
+                      "constatacoes": {
+                        "analise": "Aumento difuso da ecogenicidade hepática, que atenua o feixe acústico posterior, e diminui a sensibilidade para detecção de eventuais lesões focais.",
+                        "opiniao": "Aumento difuso da ecogenicidade hepática, mais comumente relacionado a esteatose."
+                      }
+                    },
+                    "grau_i": {
+                      "constatacoes": {
+                        "analise": "Leve aumento difuso da ecogenicidade hepática.",
+                        "opiniao": "Discreto aumento difuso da ecogenicidade hepática, podendo corresponder a esteatose de classificação ecográfica leve (grau I)."
+                      }
+                    },
+                    "grau_ii": {
+                      "constatacoes": {
+                        "analise": "Aumento difuso da ecogenicidade hepática, que atenua o feixe acústico posterior, e diminui a sensibilidade para detecção de eventuais lesões focais.",
+                        "opiniao": "Aumento difuso da ecogenicidade hepática, comumente relacionado a esteatose de classificação ecográfica moderada (grau II)."
+                      }
+                    },
+                    "grau_iii": {
+                      "constatacoes": {
+                        "analise": "Aumento difuso da ecogenicidade hepática, que atenua o feixe acústico posterior, diminuindo a sensibilidade para detecção de eventuais lesões focais, e prejudicando a adequada avaliação dos vasos hepáticos.",
+                        "opiniao": "Aumento difuso da ecogenicidade hepática, comumente relacionado a esteatose de classificação ecográfica acentuada (grau III)."
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "hepatopatia": {
+              "constatacoes": {
+                "analise": "Fígado com forma, dimensões e contornos preservados. Parênquima hepático com ecotextura difusamente heterogênea.",
+                "opiniao": "Sinais de hepatopatia parenquimatosa."
+              }
+            },
+            "cirrose": {
+              "constatacoes": {
+                "analise": "Fígado com dimensões reduzidas, de bordos rombos, contornos irregulares e serrilhados. Parênquima hepático com ecotextura difusamente heterogênea.",
+                "opiniao": "Sinais de hepatopatia parenquimatosa crônica."
+              }
+            }
+          }
+        },
+        {
+          "identificador": "hemangiomas",
+          "tipo_campo": "achado",
+          "introducao": "Hemangiomas:",
+          "opcoes": {
+            "unico": {
+              "constatacoes": {
+                "analise": "- Imagem nodular hepática hiperecogênica, de contornos regulares, localizada no segmento {segmento} e medindo {dimensao} cm.",
+                "opiniao": "Imagem nodular hepática com as características acima descritas, indeterminada ao método, mais comumente relacionada a hemangioma."
+              }
+            },
+            "multiplos": {
+              "constatacoes": {
+                "analise": "- Imagem nodular hepática hiperecogênica, de contornos regulares, localizada no segmento {segmento} e medindo {dimensao} cm.",
+                "opiniao": "Imagens nodulares hepáticas com as características acima descritas, indeterminadas ao método, mais comumente relacionadas a hemangiomas."
+              }
+            }
+          }
+        },
+        {
+          "identificador": "nodulos",
+          "tipo_campo": "achado",
+          "introducao": "Nódulos:",
+          "opcoes": {
+            "unico": {
+              "constatacoes": {
+                "analise": "- Imagem nodular {ecogenicidade} de contornos {contorno}, localizada no segmento {segmento}, medindo {dimensao_1} x {dimensao_2} x {dimensao_3} cm.",
+                "opiniao": "Imagem nodular hepática com as características acima descritas, indeterminada ao método. A critério clínico, a tomografia computadorizada ou a ressonância magnética poderá trazer informações adicionais."
+              }
+            },
+            "multiplos": {
+              "constatacoes": {
+                "analise": "- Imagem nodular {ecogenicidade} de contornos {contorno}, localizada no segmento {segmento}, medindo {dimensao_1} x {dimensao_2} x {dimensao_3} cm.",
+                "opiniao": "Imagens nodulares hepáticas com as características acima descritas, indeterminadas ao método. A critério clínico, a tomografia computadorizada ou a ressonância magnética poderá trazer informações adicionais."
+              }
+            }
+          }
+        },
+        {
+          "identificador": "cistos",
+          "tipo_campo": "achado",
+          "introducao": "Cistos:",
+          "opcoes": {
+            "unico": {
+              "constatacoes": {
+                "analise": "- Imagem cística hepática, anecoica, de contornos regulares, localizada no segmento {segmento} e medindo {dimensao} cm.",
+                "opiniao": "Cisto hepático simples."
+              }
+            },
+            "multiplos": {
+              "constatacoes": {
+                "analise": "- Imagem cística hepática, anecoica, de contornos regulares, localizada no segmento {segmento} e medindo {dimensao} cm.",
+                "opiniao": "Cistos hepáticos simples."
+              }
+            }
+          }
+        },
+        {
+          "identificador": "calcificacoes",
+          "tipo_campo": "achado",
+          "introducao": "Calcificações:",
+          "opcoes": {
+            "unico": {
+              "constatacoes": {
+                "analise": "- Imagem calcificada hepática localizada no segmento {segmento}.",
+                "opiniao": "Calcificação hepática de aspecto residual."
+              }
+            },
+            "multiplos": {
+              "constatacoes": {
+                "analise": "- Imagem calcificada hepática localizada no segmento {segmento}.",
+                "opiniao": "Calcificações hepáticas de aspecto residual."
+              }
+            }
+          }
+        },
+        {
+          "identificador": "colecoes",
+          "tipo_campo": "achado",
+          "introducao": "Coleções:",
+          "opcoes": {
+            "unico": {
+              "constatacoes": {
+                "analise": "- Coleção de paredes espessas e conteúdo heterogêneo, predominantemente hipoecogênico, localizada no segmento {segmento} e medindo {dimensao_1} x {dimensao_2} x {dimensao_3} cm.",
+                "opiniao": "Coleção hepática com as características acima descritas."
+              }
+            },
+            "multiplos": {
+              "constatacoes": {
+                "analise": "- Coleção de paredes espessas e conteúdo heterogêneo, predominantemente hipoecogênico, localizada no segmento {segmento} e medindo {dimensao_1} x {dimensao_2} x {dimensao_3} cm.",
+                "opiniao": "Coleções hepáticas com as características acima descritas."
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "identificador": "pancreas",
+      "campos": [
+        {
+          "identificador": "morfologia_ecotextura",
+          "tipo_campo": "selecao_unica",
+          "opcoes": {
+            "normal": {
+              "constatacoes": {
+                "analise": "Pâncreas com morfologia e ecotextura normais.",
+                "opiniao": ""
+              }
+            },
+            "heterogeneo": {
+              "constatacoes": {
+                "analise": "Pâncreas com morfologia normal e ecotextura difusamente heterogênea.",
+                "opiniao": "Alteração da ecotextura pancreática."
+              }
+            },
+            "lipossubstituido": {
+              "constatacoes": {
+                "analise": "Pâncreas com morfologia normal, apresentando-se difusamente lipossubstituído.",
+                "opiniao": "Pâncreas lipossubstituído."
+              }
+            },
+            "nao_caracterizado": {
+              "constatacoes": {
+                "analise": "Pâncreas não caracterizado pela intensa interposição gasosa de alças intestinais.",
+                "opiniao": "Intensa interposição gasosa."
+              }
+            }
+          }
+        },
+        {
+          "identificador": "visualizacao",
+          "tipo_campo": "selecao_unica",
+          "opcoes": {
+            "false": {
+              "constatacoes": {
+                "analise": "",
+                "opiniao": ""
+              }
+            },
+            "true": {
+              "constatacoes": {
+                "analise": "Parcialmente caracterizado.",
+                "opiniao": ""
+              }
+            }
+          }
+        },
+        {
+          "identificador": "duto_pancreatico",
+          "tipo_campo": "selecao_unica",
+          "opcoes": {
+            "false": {
+              "constatacoes": {
+                "analise": "",
+                "opiniao": ""
+              }
+            },
+            "true": {
+              "constatacoes": {
+                "analise": "Dilatação do ducto pancreático principal, com calibre de até {dimensao} cm.",
+                "opiniao": "Dilatação do ducto pancreático principal."
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "identificador": "veia_porta",
+      "campos": [
+        {
+          "identificador": "condicoes",
+          "tipo_campo": "selecao_unica",
+          "opcoes": {
+            "normal": {
+              "constatacoes": {
+                "analise": "Veia porta pérvia, de calibre preservado.",
+                "opiniao": ""
+              }
+            },
+            "aumentada": {
+              "constatacoes": {
+                "analise": "Veia porta pérvia, de calibre aumentado, medindo {dimensao} cm.",
+                "opiniao": "Veia porta pérvia e de calibre aumentado."
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "identificador": "vias_biliares",
+      "campos": [
+        {
+          "identificador": "condicoes",
+          "tipo_campo": "selecao_unica",
+          "opcoes": {
+            "normal": {
+              "constatacoes": {
+                "analise": "Vias biliares intra e extra-hepáticas sem sinais de dilatação.",
+                "opiniao": ""
+              }
+            },
+            "dilatado": {
+              "constatacoes": {
+                "analise": "Dilatação {graduacao} das vias biliares {tipo}.",
+                "opiniao": "Dilatação {graduacao} das vias biliares {tipo}."
+              }
+            }
+          }
+        },
+        {
+          "identificador": "calculo_obstrutivo",
+          "tipo_campo": "selecao_unica",
+          "opcoes": {
+            "false": {
+              "constatacoes": {
+                "analise": "",
+                "opiniao": ""
+              }
+            },
+            "true": {
+              "constatacoes": {
+                "analise": "Cálculo obstrutivo medindo {dimensao} cm.",
+                "opiniao": "Cálculo obstrutivo encontrado."
+              }
+            }
+          }
+        },
+        {
+          "identificador": "coledoco",
+          "tipo_campo": "selecao_unica",
+          "opcoes": {
+            "false": {
+              "constatacoes": {
+                "analise": "",
+                "opiniao": ""
+              }
+            },
+            "true": {
+              "constatacoes": {
+                "analise": "O colédoco mede cerca de {dimensao} cm.",
+                "opiniao": ""
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
