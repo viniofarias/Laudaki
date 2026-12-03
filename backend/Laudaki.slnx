@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Laudaki.Api/Laudaki.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Laudaki.Api.Tests/Laudaki.Api.Tests.csproj" />
+  </Folder>
+</Solution>

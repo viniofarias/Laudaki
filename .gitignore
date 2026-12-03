@@ -1,0 +1,10 @@
+# .NET
+bin/
+obj/
+
+# Node / Next.js (complementa frontend/.gitignore)
+node_modules/
+.next/
+
+# Ambiente
+.env*
