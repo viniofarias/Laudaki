@@ -58,13 +58,11 @@ Os testes são a proteção contra regressões e a forma de validar o seu trabal
 
 ## 6. Comandos
 
-> A preencher na tarefa de estrutura inicial, com o que realmente funcionar. Enquanto estiver vazio, não invente comandos.
-
-- Subir o ambiente local: _a definir_
-- Build: _a definir_
-- Testes (unitários e de integração): _a definir_
-- Executar um único teste: _a definir_
-- Lint e formatação: _a definir_
+- Subir o ambiente local: `docker compose up --build` (na raiz; frontend em :3000, API em :8080, `GET /health`)
+- Build: `cd frontend && npm run build` · `cd backend && dotnet build`
+- Testes: `cd frontend && npm test` · `cd backend && dotnet test`
+- Executar um único teste: `cd frontend && npx vitest run <arquivo>` · `cd backend && dotnet test --filter <Nome>`
+- Lint e formatação: `cd frontend && npm run lint` · `cd backend && dotnet format --verify-no-changes`
 
 ## 7. Código e nomenclatura
 
