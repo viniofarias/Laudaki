@@ -21,6 +21,7 @@ Respeite-as. Se achar que alguma deve mudar, diga e espere a decisão; não mude
 - **Motor de processamento de texto:** roda **no frontend**, como unidade isolada, sem dependência de UI nem de rede. Cada alteração de campo atualiza o laudo sem chamar o backend.
 - **Infra:** monorepo, Docker e Docker Compose, GitHub Actions. Dois ambientes: testes e produção.
 - Siga baixo acoplamento, alta coesão e SOLID, sem transformar isso em cerimônia.
+- **Estilo do frontend:** Bootstrap, apenas o pacote `bootstrap` (CSS e grid), sem `react-bootstrap` e sem o JavaScript dele. Telas responsivas para celular, tablet, notebook e desktop. O Figma é referência, não precisa ser pixel-perfect.
 
 ## 3. Documentos de referência
 
@@ -71,6 +72,7 @@ Os testes são a proteção contra regressões e a forma de validar o seu trabal
 - TypeScript com tipagem estrita. Evite `any` e asserções que apenas silenciam o compilador.
 - Comente só o porquê, quando não for óbvio.
 - Padrões de projeto entram apenas quando resolvem um problema presente, nunca por convenção.
+- Em tarefas de frontend, siga a skill `vercel-react-best-practices`.
 
 ## 8. Proibições
 
