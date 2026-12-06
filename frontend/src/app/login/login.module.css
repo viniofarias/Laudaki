@@ -1,0 +1,288 @@
+/* Painel da imagem (só em lg+) */
+.painel {
+  position: relative;
+  overflow: hidden;
+  border-right: 1px solid var(--laudaki-borda);
+}
+
+.painelImagem {
+  object-fit: cover;
+}
+
+.painelSobreposicao {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to right,
+    rgba(15, 23, 42, 0.82),
+    rgba(15, 23, 42, 0.55) 60%,
+    rgba(15, 23, 42, 0.38)
+  );
+}
+
+.painelTopo {
+  position: absolute;
+  top: 48px;
+  left: 56px;
+}
+
+.painelRodape {
+  position: absolute;
+  left: 56px;
+  right: 56px;
+  bottom: 64px;
+  max-width: 580px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.pilula {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid rgba(14, 116, 144, 0.5);
+  border-radius: 20px;
+  background: rgba(14, 116, 144, 0.25);
+  color: #7dd3fc;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.pilulaPonto {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #7dd3fc;
+}
+
+.painelTitulo {
+  margin: 0;
+  max-width: 560px;
+  color: var(--laudaki-claro);
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.painelTexto {
+  margin: 0;
+  max-width: 520px;
+  color: rgba(203, 213, 225, 0.85);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.destaques {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--laudaki-texto-fraco);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.destaques li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Marca */
+.marca {
+  color: var(--laudaki-texto);
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.marcaClara {
+  color: var(--laudaki-claro);
+}
+
+.selo {
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--laudaki-primaria);
+  color: var(--laudaki-claro);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* Lado do formulário */
+.ladoFormulario {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 16px;
+  background: var(--laudaki-fundo);
+}
+
+.cartao {
+  width: 100%;
+  max-width: 440px;
+}
+
+.titulo {
+  margin: 0 0 8px;
+  color: var(--laudaki-texto);
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.subtitulo {
+  margin: 0;
+  color: var(--laudaki-texto-suave);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.rotulo {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--laudaki-texto-forte);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.campo {
+  position: relative;
+}
+
+.iconeCampo {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.entrada {
+  height: 44px;
+  padding-left: 40px;
+  border-color: var(--laudaki-borda);
+  border-radius: 6px;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+  font-size: 14px;
+}
+
+.entrada::placeholder {
+  color: var(--laudaki-texto-fraco);
+}
+
+.entrada:focus {
+  border-color: var(--laudaki-primaria);
+  box-shadow: 0 0 0 0.2rem rgba(14, 116, 144, 0.2);
+}
+
+/* O ícone de erro do Bootstrap ficaria sobre o botão do olho. */
+.entrada:global(.is-invalid) {
+  padding-right: 12px;
+  background-image: none;
+}
+
+.entradaComAcao,
+.entradaComAcao:global(.is-invalid) {
+  padding-right: 44px;
+}
+
+.acaoCampo {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  display: flex;
+  padding: 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+}
+
+.acaoCampo:focus-visible {
+  outline: 2px solid var(--laudaki-primaria);
+}
+
+.link,
+.linkRodape {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+}
+
+.link {
+  color: var(--laudaki-primaria);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.link:hover,
+.linkRodape:hover {
+  text-decoration: underline;
+}
+
+.botaoPrimario,
+.botaoSecundario {
+  height: 48px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.botaoPrimario {
+  border: 0;
+  background: var(--laudaki-primaria);
+  color: var(--laudaki-claro);
+  box-shadow: 0 4px 7px rgba(14, 117, 144, 0.28);
+}
+
+.botaoPrimario:hover,
+.botaoPrimario:focus-visible,
+.botaoPrimario:active {
+  background: var(--laudaki-primaria-escura);
+  color: var(--laudaki-claro);
+}
+
+.botaoSecundario {
+  border: 1px solid var(--laudaki-borda-forte);
+  background: transparent;
+  color: var(--laudaki-texto-forte);
+}
+
+.botaoSecundario:hover {
+  border-color: var(--laudaki-texto-fraco);
+  color: var(--laudaki-texto);
+}
+
+.divisor {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 24px 0;
+  color: var(--laudaki-texto-fraco);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.divisor::before,
+.divisor::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--laudaki-borda);
+}
+
+.rodape {
+  padding-top: 40px;
+  color: var(--laudaki-texto-fraco);
+  font-size: 11px;
+  text-align: center;
+}
+
+.linkRodape {
+  color: inherit;
+}
