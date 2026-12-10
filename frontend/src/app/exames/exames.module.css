@@ -1,0 +1,171 @@
+/* Cores do design (Figma "Laudaki-Home") que não existem em globals.css. */
+.cabecalho {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: 64px;
+  padding: 0 24px;
+  background: var(--laudaki-texto);
+}
+
+.marca {
+  color: var(--laudaki-claro);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.divisorCabecalho {
+  width: 1px;
+  height: 24px;
+  background: var(--laudaki-texto-forte);
+}
+
+.itemCabecalho {
+  color: var(--laudaki-claro);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.conteudo {
+  padding-top: 32px;
+  padding-bottom: 48px;
+}
+
+.titulo {
+  margin: 0 0 8px;
+  color: #1e293b;
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.subtitulo {
+  margin: 0;
+  color: var(--laudaki-texto-suave);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+@media (min-width: 768px) {
+  .conteudo {
+    padding-top: 48px;
+  }
+
+  .titulo {
+    font-size: 32px;
+  }
+
+  .subtitulo {
+    font-size: 16px;
+  }
+}
+
+/* Busca */
+.busca {
+  position: relative;
+}
+
+.iconeBusca {
+  position: absolute;
+  top: 50%;
+  left: 16px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.entradaBusca {
+  height: 50px;
+  padding-left: 46px;
+  border-color: var(--laudaki-borda);
+  border-radius: 8px;
+  background: #fff;
+  font-size: 15px;
+}
+
+.entradaBusca::placeholder {
+  color: var(--laudaki-texto-suave);
+}
+
+.entradaBusca:focus {
+  border-color: var(--laudaki-primaria);
+  box-shadow: 0 0 0 0.2rem rgba(14, 116, 144, 0.2);
+}
+
+/* Cards */
+.cartao {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  padding: 20px;
+  border: 1px solid var(--laudaki-borda);
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  transition: border-color 0.15s ease;
+}
+
+.cartao:hover {
+  border-color: var(--laudaki-borda-forte);
+}
+
+.cartao:focus-visible {
+  outline: 2px solid var(--laudaki-primaria);
+  outline-offset: 2px;
+}
+
+.cartaoSelecionado,
+.cartaoSelecionado:hover {
+  border-color: var(--laudaki-primaria);
+  box-shadow: 0 4px 6px rgba(14, 116, 144, 0.08);
+}
+
+.nomeExame {
+  color: #1e293b;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.descricaoExame {
+  color: var(--laudaki-texto-suave);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.estruturas {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  color: #475569;
+  font-size: 13px;
+}
+
+.estruturas li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.estruturas li::before {
+  content: "";
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--laudaki-texto-fraco);
+}
+
+.cartaoSelecionado .estruturas li::before {
+  background: var(--laudaki-primaria);
+}
+
+.semResultado {
+  margin: 0;
+  color: var(--laudaki-texto-suave);
+  font-size: 15px;
+}
