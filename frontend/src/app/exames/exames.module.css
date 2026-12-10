@@ -90,30 +90,22 @@
   box-shadow: 0 0 0 0.2rem rgba(14, 116, 144, 0.2);
 }
 
-/* Cards */
+/* Cards: altura padronizada (nome + 2 linhas de descrição + 5 estruturas + linha do "ver mais"). */
 .cartao {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  width: 100%;
   height: 100%;
   padding: 20px;
   border: 1px solid var(--laudaki-borda);
   border-radius: 8px;
   background: #fff;
-  color: inherit;
-  font: inherit;
-  text-align: left;
   transition: border-color 0.15s ease;
 }
 
 .cartao:hover {
   border-color: var(--laudaki-borda-forte);
-}
-
-.cartao:focus-visible {
-  outline: 2px solid var(--laudaki-primaria);
-  outline-offset: 2px;
 }
 
 .cartaoSelecionado,
@@ -122,36 +114,74 @@
   box-shadow: 0 4px 6px rgba(14, 116, 144, 0.08);
 }
 
-.nomeExame {
+.botaoSelecao {
+  padding: 0;
+  border: 0;
+  background: none;
   color: #1e293b;
+  font: inherit;
   font-size: 18px;
   font-weight: 800;
+  text-align: left;
+}
+
+/* Estende a área clicável do botão para o card inteiro. */
+.botaoSelecao::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+}
+
+.botaoSelecao:focus-visible {
+  outline: none;
+}
+
+.botaoSelecao:focus-visible::after {
+  outline: 2px solid var(--laudaki-primaria);
+  outline-offset: 2px;
 }
 
 .descricaoExame {
+  display: -webkit-box;
+  min-height: 3em; /* reserva 2 linhas mesmo quando a descrição é curta */
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   color: var(--laudaki-texto-suave);
   font-size: 13px;
   line-height: 1.5;
 }
 
-.estruturas {
+.estruturas,
+.balao {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin: 10px 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
-  color: #475569;
   font-size: 13px;
+  line-height: 18px;
 }
 
-.estruturas li {
+.estruturas {
+  min-height: calc(5 * 18px + 4 * 8px); /* 5 itens + 4 espaços */
+  margin-top: 10px;
+  color: #475569;
+}
+
+.estruturas li,
+.balao li {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.estruturas li::before {
+.estruturas li::before,
+.balao li::before {
   content: "";
   flex-shrink: 0;
   width: 6px;
@@ -162,6 +192,77 @@
 
 .cartaoSelecionado .estruturas li::before {
   background: var(--laudaki-primaria);
+}
+
+.rodapeCartao {
+  min-height: 26px; /* reserva a linha do "ver mais" em todos os cards */
+  padding-top: 8px;
+}
+
+/* Fica acima da área clicável do card. */
+.verMais {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+}
+
+.botaoVerMais {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--laudaki-primaria);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.botaoVerMais:hover {
+  text-decoration: underline;
+}
+
+.botaoVerMais:focus-visible {
+  border-radius: 2px;
+  outline: 2px solid var(--laudaki-primaria);
+  outline-offset: 2px;
+}
+
+.balao {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  display: none;
+  min-width: 200px;
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: var(--laudaki-texto);
+  color: var(--laudaki-claro);
+  box-shadow: 0 8px 16px rgba(15, 23, 42, 0.18);
+}
+
+/* Ponte invisível sobre o espaço entre o botão e o balão, para o hover não se perder. */
+.balao::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  height: 8px;
+}
+
+.balao li::before {
+  background: #7dd3fc;
+}
+
+.verMais[data-aberto="true"] .balao,
+.botaoVerMais:focus-visible + .balao {
+  display: flex;
+}
+
+@media (hover: hover) {
+  .verMais:hover .balao {
+    display: flex;
+  }
 }
 
 .semResultado {

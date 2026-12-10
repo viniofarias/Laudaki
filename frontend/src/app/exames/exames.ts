@@ -42,6 +42,13 @@ export async function listarExames(): Promise<Exame[]> {
   return EXAMES_TEMPORARIOS;
 }
 
+export function dividirEstruturas(
+  estruturas: EstruturaAnatomica[],
+  limite: number,
+): { visiveis: EstruturaAnatomica[]; ocultas: EstruturaAnatomica[] } {
+  return { visiveis: estruturas.slice(0, limite), ocultas: estruturas.slice(limite) };
+}
+
 const MARCAS_DIACRITICAS = /[\u0300-\u036f]/g;
 
 function normalizar(texto: string): string {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filtrarExames, type Exame } from "./exames";
+import { dividirEstruturas, filtrarExames, type Exame } from "./exames";
 
 function exame(identificador: string, nome: string): Exame {
   return { identificador, nome, descricao: "", estruturas: [] };
@@ -38,5 +38,29 @@ describe("filtrarExames", () => {
 
   it("devolve lista vazia quando nada corresponde", () => {
     expect(filtrarExames(EXAMES, "mama")).toEqual([]);
+  });
+});
+
+describe("dividirEstruturas", () => {
+  const estruturas = (quantidade: number) =>
+    Array.from({ length: quantidade }, (_, i) => ({ identificador: `e${i}`, nome: `E${i}` }));
+  const ids = (lista: { identificador: string }[]) => lista.map((e) => e.identificador);
+
+  it("mostra todas quando há menos que o limite", () => {
+    const { visiveis, ocultas } = dividirEstruturas(estruturas(3), 5);
+    expect(ids(visiveis)).toEqual(["e0", "e1", "e2"]);
+    expect(ocultas).toEqual([]);
+  });
+
+  it("não oculta nenhuma quando há exatamente o limite", () => {
+    const { visiveis, ocultas } = dividirEstruturas(estruturas(5), 5);
+    expect(visiveis).toHaveLength(5);
+    expect(ocultas).toEqual([]);
+  });
+
+  it("separa as excedentes preservando a ordem", () => {
+    const { visiveis, ocultas } = dividirEstruturas(estruturas(8), 5);
+    expect(ids(visiveis)).toEqual(["e0", "e1", "e2", "e3", "e4"]);
+    expect(ids(ocultas)).toEqual(["e5", "e6", "e7"]);
   });
 });
