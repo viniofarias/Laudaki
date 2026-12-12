@@ -16,6 +16,8 @@ O laudo é composto por:
 - Uma seção de Análise com um parágrafo reservado para cada estrutura anatômica analisada (Fígado, Pâncreas, Tecido Mamário, Linfonodos)
 - Uma seção de opinião com um parágrafo reservado para cada estrutura anatômica analisada (Fígado, Pâncreas, Tecido Mamário, Linfonodos)
 
+O laudo registra também o nome do paciente, a data de nascimento e a data do exame. O sistema não possui cadastro de pacientes: esses dados são apenas características do laudo.
+
 ## 2. Funcionamento do núcleo do sistema
 
 ### 2.1. Seleção do exame e carregamento do template
@@ -47,8 +49,10 @@ Os textos poderão conter placeholders para receber valores dinâmicos.
 Após finalizar o exame, o usuário poderá:
 
 - Salvar o laudo no banco de dados.
-- Consultar posteriormente os laudos salvos.
+- Salvar o laudo e exportá-lo em PDF, para enviá-lo à clínica.
+- Consultar posteriormente os laudos salvos, em uma lista paginada.
 - Pesquisar e aplicar filtros para localizar um laudo entre os registros existentes.
+- Excluir os próprios laudos salvos.
 
 ## 3. Escopo funcional
 
@@ -63,11 +67,14 @@ Os requisitos primordiais do núcleo do sistema são:
 5. Atualizar o laudo em tempo real conforme as alterações realizadas no formulário.
 6. Salvar os laudos finalizados.
 7. Consultar e filtrar os laudos salvos.
+8. Exportar o laudo em PDF.
+9. Excluir laudos salvos.
 
 ### 3.2. Funcionalidades previstas para etapas futuras
 
 As funcionalidades abaixo fazem parte das possibilidades de evolução do sistema, mas não integram o escopo inicial do núcleo. Seus requisitos poderão ser detalhados quando chegar o momento de implementá-las.
 
+- **Edição de laudos salvos:** reabrir um laudo restaurando o formulário a partir dos parâmetros salvos (hidratação do formulário). Alterações manuais no texto se perdem, e o usuário é avisado. Laudos feitos com versão desatualizada do template só podem ser visualizados e ter o texto editado manualmente.
 - **Personalização de templates:** permitir que cada usuário edite os templates para adaptá-los às suas preferências.
 - **Integração com a Fetal Medicine Foundation (FMF):** utilizar serviços da fundação para realizar cálculos de riscos gestacionais.
 - **Calculadoras de classificações RADS:** disponibilizar calculadoras internas para classificações de cistos e outras aplicações pertinentes.

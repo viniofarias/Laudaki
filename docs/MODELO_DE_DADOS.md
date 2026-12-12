@@ -1,0 +1,99 @@
+# MODELO_DE_DADOS.md
+
+Rascunho. Modelo do banco de dados (PostgreSQL, Supabase) para o protótipo. Define tabelas, regras e o que ainda está em aberto. Contexto geral: `CONTEXTO.md`. Regras do motor: `REGRAS_DO_MOTOR.md`.
+
+## 1. Princípios
+
+- Não existe entidade paciente. Nome e data de nascimento são atributos do laudo.
+- Só o backend acessa o banco. As tabelas não podem ser alcançadas pela API pública do Supabase.
+- Relacional para o que é convencional; `jsonb` para os templates e para o preenchimento do formulário.
+- Nomes em português, `snake_case`, sem acentos.
+- Dados de paciente são dados de saúde: guardar apenas o que consta do laudo.
+
+## 2. Tabelas
+
+### 2.1. `tipos_exame`
+
+Um registro por tipo de exame.
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| `id` | inteiro | Chave primária, gerada pelo banco |
+| `identificador` | texto | Único. Igual ao `identificador` da raiz do template, copiado dele na carga |
+| `template` | jsonb | Documento completo do template. Fonte da verdade de nomes, descrição, estruturas e textos |
+| `versao` | inteiro | Começa em 1 e aumenta a cada atualização do template |
+| `criado_em`, `atualizado_em` | data e hora | |
+
+### 2.2. `laudos`
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| `id` | inteiro grande | Chave. Número sequencial gerado pelo banco; é o número do laudo exibido |
+| `tipo_exame_id` | inteiro | Chave estrangeira para `tipos_exame.id` |
+| `versao_template` | inteiro | Versão do template usada no preenchimento |
+| `usuario_id` | referência | Usuário que criou o laudo |
+| `nome_paciente` | texto | |
+| `data_nascimento` | data | |
+| `data_exame` | data | |
+| `preenchimento` | jsonb | Escolhas feitas no formulário (ver 3.1) |
+| `analise` | texto | Texto final da Análise, como foi gerado |
+| `opiniao` | texto | Texto final da Opinião, como foi gerado |
+| `criado_em`, `atualizado_em` | data e hora | |
+
+### 2.3. `usuarios`
+
+| Coluna | Tipo | Regra |
+|---|---|---|
+| `id` | identificador único | Chave |
+| `email` | texto | Único, guardado em minúsculas |
+| `senha_hash` | texto | Somente o hash. Nunca a senha |
+| `nome` | texto | |
+| `ativo` | verdadeiro ou falso | |
+| `criado_em` | data e hora | |
+
+## 3. Regras
+
+### 3.1. Laudos
+
+- O laudo pertence ao usuário que o criou. Toda leitura e toda busca é restrita a ele.
+- O número sequencial identifica o laudo, mas não autoriza o acesso a ele.
+- `analise` e `opiniao` guardam o que foi gerado e entregue. O `preenchimento` permite reconstruir o formulário e o laudo ao editar.
+- O `preenchimento` guarda as escolhas do usuário por estrutura anatômica e campo, com os mesmos identificadores do template e a mesma forma das entradas do motor. Reconstruir é reaplicar essas escolhas ao motor, sobre o template. O que não está no `preenchimento` fica na opção normal do template.
+- Dados do paciente: somente nome e data de nascimento. Sexo e médico solicitante não entram.
+- Há duas ações de gravação: "Salvar" e "Salvar e Exportar PDF". O laudo não tem situação (rascunho ou finalizado) e pode ser editado depois de salvo.
+- Edição por hidratação do formulário (funcionalidade futura): reabrir o laudo restaura o formulário a partir do `preenchimento`, e o texto é gerado de novo. Alterações manuais feitas no texto se perdem, e o sistema avisa o usuário antes.
+- Laudo desatualizado é aquele cuja `versao_template` difere da `versao` atual do seu tipo de exame. Ele não é reaberto por hidratação: só pode ser visualizado e ter o texto editado manualmente.
+- O usuário pode excluir os próprios laudos, com confirmação. A exclusão é definitiva e remove o registro.
+- A lista de laudos é paginada, dos mais recentes para os mais antigos, com tamanho de página fixo. Vale também para os resultados de busca.
+- O PDF é gerado sob demanda a partir dos dados do laudo e não é armazenado. Por enquanto não leva assinatura nem CRM.
+
+### 3.2. Templates
+
+- O JSON é a fonte da verdade. A coluna `identificador` é cópia derivada dele, definida na carga.
+- A carga é repetível: rodar de novo atualiza o registro existente, localizado pelo `identificador`, e aumenta a `versao` quando o template mudou. Qualquer mudança no JSON, inclusive de texto, aumenta a versão e torna desatualizados os laudos feitos com a anterior.
+- A lista de exames da Tela 2 (identificador, nome, descrição e estruturas) é lida dos templates salvos.
+- O template passa a ter `nome` e `descricao` na raiz e `nome` em cada estrutura anatômica. O motor os ignora.
+- Estrutura anatômica sem campos é válida e não gera texto.
+
+### 3.3. Usuários
+
+- Senha somente como hash, com o algoritmo padrão do framework de autenticação. Nunca em texto, log ou resposta da API.
+- Não há perfis diferentes por enquanto.
+- Sem cadastro pelo sistema no protótipo: os usuários são criados por carga manual.
+
+### 3.4. Busca de laudos
+
+- Por número do laudo, nome do paciente, data de nascimento e data do exame.
+- Nome do paciente: busca parcial, sem diferenciar maiúsculas de minúsculas nem acentos.
+- Sempre restrita aos laudos do usuário.
+- Sem índices além das chaves por enquanto.
+
+### 3.5. Segurança
+
+- As tabelas não devem ser acessíveis pela API pública do Supabase (RLS ligado sem políticas, ou schema não exposto). Conferir na documentação do Supabase antes de criar.
+- A conexão do backend vem de variável de ambiente. Sem segredos no repositório.
+- Dados de paciente não entram em código, testes, fixtures, logs nem commits.
+
+## 4. Em aberto
+
+Nenhum ponto no momento.

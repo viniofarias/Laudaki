@@ -9,6 +9,8 @@ Contexto geral: `CONTEXTO.md`. Formato dos dados: `exemplos/`.
 - Compõe o texto do laudo (Análise e Opinião) a partir de um template e das escolhas do usuário.
 - Roda no frontend, como unidade isolada, sem dependência de UI nem de rede.
 - É um núcleo único: serve a qualquer template e a qualquer tipo de campo. O comportamento vem dos dados de entrada, não de código específico de um exame.
+- Os campos `nome` e `descricao` do template (na raiz e nas estruturas anatômicas) servem só à exibição. O motor os ignora.
+- Estrutura anatômica sem campos é válida e não gera texto.
 
 ## 2. Laudo inicial
 
@@ -81,4 +83,3 @@ Decidir na hora da implementação, sem preencher por suposição:
 - tratamento de maiúsculas e minúsculas dos valores;
 - se a `opiniao_padrao` volta quando o usuário retorna todas as escolhas para normal;
 - comportamento quando falta um placeholder, ou quando o identificador recebido não existe no template;
-- nomes exibidos no formulário e no título do laudo, que poderão ser adicionados ao template no futuro.
