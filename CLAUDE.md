@@ -59,9 +59,9 @@ Os testes são a proteção contra regressões e a forma de validar o seu trabal
 
 ## 6. Comandos
 
-- Subir o ambiente local: `docker compose up --build` (na raiz; frontend em :3000, API em :8080, `GET /health`)
+- Subir o ambiente local: `docker compose up --build` (na raiz; frontend em :3000, API em :8080, `GET /health`). Antes, crie o `.env` com `cp .env.example .env` e preencha `POSTGRES_PASSWORD`; sem ele o Compose falha.
 - Build: `cd frontend && npm run build` · `cd backend && dotnet build`
-- Testes: `cd frontend && npm test` · `cd backend && dotnet test`
+- Testes: `cd frontend && npm test` · `cd backend && dotnet test` (exige o Docker rodando: o Testcontainers sobe o Postgres do teste de integração)
 - Executar um único teste: `cd frontend && npx vitest run <arquivo>` · `cd backend && dotnet test --filter <Nome>`
 - Lint e formatação: `cd frontend && npm run lint` · `cd backend && dotnet format --verify-no-changes`
 
