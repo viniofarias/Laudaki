@@ -86,7 +86,7 @@ Um registro por tipo de exame.
 - Por número do laudo, nome do paciente, data de nascimento e data do exame.
 - Nome do paciente: busca parcial, sem diferenciar maiúsculas de minúsculas nem acentos.
 - Sempre restrita aos laudos do usuário.
-- Sem índices além das chaves por enquanto.
+- Sem índices além das chaves por enquanto. Contam como chaves as primárias, as únicas e as estrangeiras (`laudos.tipo_exame_id` e `laudos.usuario_id`).
 
 ### 3.5. Segurança
 
