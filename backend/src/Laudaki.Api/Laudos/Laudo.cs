@@ -1,0 +1,21 @@
+using Laudaki.Api.Acesso;
+
+namespace Laudaki.Api.Laudos;
+
+public class Laudo
+{
+    public long Id { get; set; }
+    public int TipoExameId { get; set; }
+    public TipoExame? TipoExame { get; set; }
+    public int VersaoTemplate { get; set; }
+    public Guid UsuarioId { get; set; }
+    public Usuario? Usuario { get; set; }
+    public required string NomePaciente { get; set; }
+    public DateOnly DataNascimento { get; set; }
+    public DateOnly DataExame { get; set; }
+    public required string Preenchimento { get; set; }
+    public required string Analise { get; set; }
+    public required string Opiniao { get; set; }
+    public DateTime CriadoEm { get; set; }
+    public DateTime AtualizadoEm { get; set; }
+}
