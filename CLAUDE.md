@@ -69,6 +69,8 @@ Os testes são a proteção contra regressões e a forma de validar o seu trabal
 
 - Nomes de conceitos do domínio em português, coerentes com as chaves do template (snake_case, sem acentos, nos JSON).
 - Termos técnicos consagrados (Controller, Service, Repository) ficam como estão.
+- No backend, cada módulo separa os arquivos em `Controllers`, `Services`, `Repositories`, `Entities` e `Dtos`, com namespace igual à pasta. DTOs têm sufixo `Dto` (`ExameDto`).
+- Controllers, Services e Repositories dependem de interfaces, injetadas pelo construtor e registradas no `Program.cs`.
 - TypeScript com tipagem estrita. Evite `any` e asserções que apenas silenciam o compilador.
 - Comente só o porquê, quando não for óbvio.
 - Padrões de projeto entram apenas quando resolvem um problema presente, nunca por convenção.
