@@ -6,6 +6,8 @@ namespace Laudaki.Api.Laudos.Repositories;
 
 public class TiposExameRepository(LaudakiDbContext contexto) : ITiposExameRepository
 {
+    public Task<List<TipoExame>> ListarAsync() => contexto.TiposExame.AsNoTracking().ToListAsync();
+
     public Task<TipoExame?> BuscarPorIdentificadorAsync(string identificador) =>
         contexto.TiposExame.SingleOrDefaultAsync(t => t.Identificador == identificador);
 

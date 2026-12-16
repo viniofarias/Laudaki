@@ -8,6 +8,9 @@ builder.Services.AddDbContext<LaudakiDbContext>(o =>
     o.UseNpgsql(builder.Configuration.GetConnectionString("Laudaki")));
 builder.Services.AddScoped<ITiposExameRepository, TiposExameRepository>();
 builder.Services.AddScoped<ICargaTemplates, CargaTemplates>();
+builder.Services.AddScoped<IExamesService, ExamesService>();
+builder.Services.AddControllers();
+builder.Services.AddProblemDetails();
 
 var app = builder.Build();
 
@@ -29,8 +32,18 @@ if (app.Environment.IsDevelopment())
         return 1;
     }
 }
+else
+{
+    // Fora de Development: erro não tratado vira 500 em ProblemDetails, sem detalhes internos, e é registrado no log.
+    // Em Development vale a página de exceção do ASP.NET, com o stack trace.
+    app.UseExceptionHandler();
+}
 
 app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
+app.MapControllers();
 
 app.Run();
 return 0;
+
+// Exposto para o WebApplicationFactory dos testes de integração.
+public partial class Program;
