@@ -10,21 +10,31 @@ public class BancoMigradoFixture : IAsyncLifetime
 {
     private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:17").Build();
 
+    public string ConnectionString => _container.GetConnectionString();
+
     public async Task InitializeAsync()
     {
         await _container.StartAsync();
-        var opcoes = new DbContextOptionsBuilder<LaudakiDbContext>()
-            .UseNpgsql(_container.GetConnectionString())
-            .Options;
-        await using var contexto = new LaudakiDbContext(opcoes);
+        await using var contexto = CriarContexto();
         await contexto.Database.MigrateAsync();
+    }
+
+    public LaudakiDbContext CriarContexto() =>
+        new(new DbContextOptionsBuilder<LaudakiDbContext>().UseNpgsql(ConnectionString).Options);
+
+    public async Task ExecutarAsync(string sql)
+    {
+        await using var conexao = new NpgsqlConnection(ConnectionString);
+        await conexao.OpenAsync();
+        await using var comando = new NpgsqlCommand(sql, conexao);
+        await comando.ExecuteNonQueryAsync();
     }
 
     public Task DisposeAsync() => _container.DisposeAsync().AsTask();
 
     public async Task<List<string[]>> ConsultarAsync(string sql)
     {
-        await using var conexao = new NpgsqlConnection(_container.GetConnectionString());
+        await using var conexao = new NpgsqlConnection(ConnectionString);
         await conexao.OpenAsync();
         await using var comando = new NpgsqlCommand(sql, conexao);
         await using var leitor = await comando.ExecuteReaderAsync();
