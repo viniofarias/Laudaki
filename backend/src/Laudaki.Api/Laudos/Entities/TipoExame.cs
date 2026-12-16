@@ -1,4 +1,4 @@
-namespace Laudaki.Api.Laudos;
+namespace Laudaki.Api.Laudos.Entities;
 
 public class TipoExame
 {

@@ -1,6 +1,6 @@
-using Laudaki.Api.Acesso;
+using Laudaki.Api.Acesso.Entities;
 
-namespace Laudaki.Api.Laudos;
+namespace Laudaki.Api.Laudos.Entities;
 
 public class Laudo
 {

@@ -1,5 +1,5 @@
-using Laudaki.Api.Acesso;
-using Laudaki.Api.Laudos;
+using Laudaki.Api.Acesso.Entities;
+using Laudaki.Api.Laudos.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace Laudaki.Api.Dados;

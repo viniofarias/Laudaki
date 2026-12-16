@@ -1,4 +1,4 @@
-namespace Laudaki.Api.Acesso;
+namespace Laudaki.Api.Acesso.Entities;
 
 public class Usuario
 {
