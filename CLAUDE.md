@@ -8,7 +8,6 @@ Laudaki: sistema web para editar e gerar laudos de ultrassonografia a partir de 
 - Não acrescente complexidade, abstração ou camada "para o futuro".
 - Não sugira melhorias antes de o primeiro protótipo estar pronto.
 - Funcionalidades futuras (personalização de templates, integração com a FMF, calculadoras RADS) **não devem ser implementadas nem preparadas**.
-- O repositório começa vazio. Não presuma estrutura, comandos ou arquivos que ainda não existam.
 
 ## 2. Decisões já tomadas
 
@@ -32,6 +31,7 @@ Leia sob demanda, antes da tarefa que depende deles. Não duplique o conteúdo a
 | `docs/CONTEXTO.md` | Antes de qualquer decisão de arquitetura, escopo ou teste |
 | `docs/REGRAS_DO_MOTOR.md` | Antes de qualquer tarefa que toque o motor ou o formato do template |
 | `docs/exemplos/` | Para ver o formato concreto do template e da entrada do motor |
+| `docs/MODELO_DE_DADOS.md` | Antes de qualquer tarefa que toque o banco, as entidades ou as regras de laudos, templates e usuários |
 
 Se um arquivo da tabela não existir, avise e pergunte.
 
