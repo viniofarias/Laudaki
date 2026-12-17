@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { dividirEstruturas, filtrarExames, type Exame } from "./exames";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { dividirEstruturas, filtrarExames, listarExames, type Exame } from "./exames";
 
 function exame(identificador: string, nome: string): Exame {
   return { identificador, nome, descricao: "", estruturas: [] };
@@ -62,5 +62,47 @@ describe("dividirEstruturas", () => {
     const { visiveis, ocultas } = dividirEstruturas(estruturas(8), 5);
     expect(ids(visiveis)).toEqual(["e0", "e1", "e2", "e3", "e4"]);
     expect(ids(ocultas)).toEqual(["e5", "e6", "e7"]);
+  });
+});
+
+describe("listarExames", () => {
+  const fetchSimulado = vi.fn<typeof fetch>();
+  const erroNoLog = vi.fn();
+
+  beforeEach(() => {
+    vi.stubEnv("API_URL", "http://api.teste");
+    vi.stubGlobal("fetch", fetchSimulado);
+    vi.spyOn(console, "error").mockImplementation(erroNoLog);
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    fetchSimulado.mockReset();
+    erroNoLog.mockReset();
+  });
+
+  it("devolve os exames da API consultando GET /exames no endereço configurado", async () => {
+    const exames = [exame("abdome_total", "Ultrassonografia de Abdome Total")];
+    fetchSimulado.mockResolvedValue(new Response(JSON.stringify(exames), { status: 200 }));
+
+    await expect(listarExames()).resolves.toEqual(exames);
+    expect(fetchSimulado).toHaveBeenCalledWith("http://api.teste/exames");
+    expect(erroNoLog).not.toHaveBeenCalled();
+  });
+
+  it("devolve null e registra no log quando a API responde com erro HTTP", async () => {
+    fetchSimulado.mockResolvedValue(new Response(null, { status: 500 }));
+
+    await expect(listarExames()).resolves.toBeNull();
+    expect(erroNoLog).toHaveBeenCalled();
+  });
+
+  it("devolve null e registra no log quando a requisição falha na rede", async () => {
+    fetchSimulado.mockRejectedValue(new TypeError("fetch failed"));
+
+    await expect(listarExames()).resolves.toBeNull();
+    expect(erroNoLog).toHaveBeenCalled();
   });
 });

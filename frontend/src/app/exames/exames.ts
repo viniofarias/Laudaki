@@ -10,36 +10,20 @@ export type Exame = {
   estruturas: EstruturaAnatomica[];
 };
 
-// ---------------------------------------------------------------------------
-// DADOS TEMPORÁRIOS: substituem o endpoint de exames enquanto a API não existe.
-// Têm o mesmo formato que a API devolverá. Quando ela existir, só
-// `listarExames` muda; o restante da tela não depende de onde os dados vêm.
-// ---------------------------------------------------------------------------
-const EXAMES_TEMPORARIOS: Exame[] = [
-  {
-    identificador: "abdome_total",
-    nome: "Ultrassonografia de Abdome Total",
-    descricao: "Avaliação completa dos órgãos abdominais.",
-    estruturas: [
-      { identificador: "figado", nome: "Fígado" },
-      { identificador: "veia_porta", nome: "Veia Porta" },
-      { identificador: "vias_biliares", nome: "Vias Biliares" },
-      { identificador: "vesicula_biliar", nome: "Vesícula Biliar" },
-      { identificador: "pancreas", nome: "Pâncreas" },
-      { identificador: "baco", nome: "Baço" },
-      { identificador: "rim_direito", nome: "Rim Direito" },
-      { identificador: "rim_esquerdo", nome: "Rim Esquerdo" },
-      { identificador: "aorta", nome: "Aorta" },
-      { identificador: "linfonodos", nome: "Linfonodos" },
-      { identificador: "ascite", nome: "Ascite" },
-      { identificador: "bexiga", nome: "Bexiga" },
-      { identificador: "alca_intestinal", nome: "Alça Intestinal" },
-    ],
-  },
-];
-
-export async function listarExames(): Promise<Exame[]> {
-  return EXAMES_TEMPORARIOS;
+export async function listarExames(): Promise<Exame[] | null> {
+  // `null` indica falha: a página mostra uma mensagem amigável e o detalhe fica no log do servidor.
+  try {
+    const resposta = await fetch(`${process.env.API_URL}/exames`);
+    if (!resposta.ok) {
+      console.error(`GET /exames respondeu com status ${resposta.status}`);
+      return null;
+    }
+    const exames: Exame[] = await resposta.json();
+    return exames;
+  } catch (erro) {
+    console.error("Falha ao consultar GET /exames", erro);
+    return null;
+  }
 }
 
 export function dividirEstruturas(
