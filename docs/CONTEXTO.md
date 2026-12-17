@@ -2,8 +2,8 @@
 
 ## 0. Documentos auxiliares de referência para auxiliar no entendimento do contexto
 
-- `docs/exemplos/entrada_motor.json`
-- `docs/exemplos/template_abdome_total.json`
+- `docs/exemplos/entrada_motor.json`: exemplos independentes de entrada do motor, um por evento de alteração de campo
+- `docs/exemplos/template_abdome_total.json`: cópia do template do Abdome Total carregado pelo backend
 
 ## 1. Visão geral
 

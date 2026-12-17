@@ -1,9 +1,12 @@
 {
   "identificador": "abdome_total",
+  "nome": "Ultrassonografia de Abdome Total",
+  "descricao": "Avaliação completa dos órgãos abdominais.",
   "opiniao_padrao": "Estudo ultrassonográfico sem alterações significativas.",
   "estruturas_anatomicas": [
     {
       "identificador": "figado",
+      "nome": "Fígado",
       "campos": [
         {
           "identificador": "parenquima_hepatico",
@@ -207,7 +210,97 @@
       ]
     },
     {
+      "identificador": "veia_porta",
+      "nome": "Veia Porta",
+      "campos": [
+        {
+          "identificador": "condicoes",
+          "tipo_campo": "selecao_unica",
+          "opcoes": {
+            "normal": {
+              "constatacoes": {
+                "analise": "Veia porta pérvia, de calibre preservado.",
+                "opiniao": ""
+              }
+            },
+            "aumentada": {
+              "constatacoes": {
+                "analise": "Veia porta pérvia, de calibre aumentado, medindo {dimensao} cm.",
+                "opiniao": "Veia porta pérvia e de calibre aumentado."
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "identificador": "vias_biliares",
+      "nome": "Vias Biliares",
+      "campos": [
+        {
+          "identificador": "condicoes",
+          "tipo_campo": "selecao_unica",
+          "opcoes": {
+            "normal": {
+              "constatacoes": {
+                "analise": "Vias biliares intra e extra-hepáticas sem sinais de dilatação.",
+                "opiniao": ""
+              }
+            },
+            "dilatado": {
+              "constatacoes": {
+                "analise": "Dilatação {graduacao} das vias biliares {tipo}.",
+                "opiniao": "Dilatação {graduacao} das vias biliares {tipo}."
+              }
+            }
+          }
+        },
+        {
+          "identificador": "calculo_obstrutivo",
+          "tipo_campo": "selecao_unica",
+          "opcoes": {
+            "false": {
+              "constatacoes": {
+                "analise": "",
+                "opiniao": ""
+              }
+            },
+            "true": {
+              "constatacoes": {
+                "analise": "Cálculo obstrutivo medindo {dimensao} cm.",
+                "opiniao": "Cálculo obstrutivo encontrado."
+              }
+            }
+          }
+        },
+        {
+          "identificador": "coledoco",
+          "tipo_campo": "selecao_unica",
+          "opcoes": {
+            "false": {
+              "constatacoes": {
+                "analise": "",
+                "opiniao": ""
+              }
+            },
+            "true": {
+              "constatacoes": {
+                "analise": "O colédoco mede cerca de {dimensao} cm.",
+                "opiniao": ""
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "identificador": "vesicula_biliar",
+      "nome": "Vesícula Biliar",
+      "campos": []
+    },
+    {
       "identificador": "pancreas",
+      "nome": "Pâncreas",
       "campos": [
         {
           "identificador": "morfologia_ecotextura",
@@ -278,86 +371,44 @@
       ]
     },
     {
-      "identificador": "veia_porta",
-      "campos": [
-        {
-          "identificador": "condicoes",
-          "tipo_campo": "selecao_unica",
-          "opcoes": {
-            "normal": {
-              "constatacoes": {
-                "analise": "Veia porta pérvia, de calibre preservado.",
-                "opiniao": ""
-              }
-            },
-            "aumentada": {
-              "constatacoes": {
-                "analise": "Veia porta pérvia, de calibre aumentado, medindo {dimensao} cm.",
-                "opiniao": "Veia porta pérvia e de calibre aumentado."
-              }
-            }
-          }
-        }
-      ]
+      "identificador": "baco",
+      "nome": "Baço",
+      "campos": []
     },
     {
-      "identificador": "vias_biliares",
-      "campos": [
-        {
-          "identificador": "condicoes",
-          "tipo_campo": "selecao_unica",
-          "opcoes": {
-            "normal": {
-              "constatacoes": {
-                "analise": "Vias biliares intra e extra-hepáticas sem sinais de dilatação.",
-                "opiniao": ""
-              }
-            },
-            "dilatado": {
-              "constatacoes": {
-                "analise": "Dilatação {graduacao} das vias biliares {tipo}.",
-                "opiniao": "Dilatação {graduacao} das vias biliares {tipo}."
-              }
-            }
-          }
-        },
-        {
-          "identificador": "calculo_obstrutivo",
-          "tipo_campo": "selecao_unica",
-          "opcoes": {
-            "false": {
-              "constatacoes": {
-                "analise": "",
-                "opiniao": ""
-              }
-            },
-            "true": {
-              "constatacoes": {
-                "analise": "Cálculo obstrutivo medindo {dimensao} cm.",
-                "opiniao": "Cálculo obstrutivo encontrado."
-              }
-            }
-          }
-        },
-        {
-          "identificador": "coledoco",
-          "tipo_campo": "selecao_unica",
-          "opcoes": {
-            "false": {
-              "constatacoes": {
-                "analise": "",
-                "opiniao": ""
-              }
-            },
-            "true": {
-              "constatacoes": {
-                "analise": "O colédoco mede cerca de {dimensao} cm.",
-                "opiniao": ""
-              }
-            }
-          }
-        }
-      ]
+      "identificador": "rim_direito",
+      "nome": "Rim Direito",
+      "campos": []
+    },
+    {
+      "identificador": "rim_esquerdo",
+      "nome": "Rim Esquerdo",
+      "campos": []
+    },
+    {
+      "identificador": "aorta",
+      "nome": "Aorta",
+      "campos": []
+    },
+    {
+      "identificador": "linfonodos",
+      "nome": "Linfonodos",
+      "campos": []
+    },
+    {
+      "identificador": "ascite",
+      "nome": "Ascite",
+      "campos": []
+    },
+    {
+      "identificador": "bexiga",
+      "nome": "Bexiga",
+      "campos": []
+    },
+    {
+      "identificador": "alca_intestinal",
+      "nome": "Alça Intestinal",
+      "campos": []
     }
   ]
 }

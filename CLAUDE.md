@@ -30,7 +30,7 @@ Leia sob demanda, antes da tarefa que depende deles. Não duplique o conteúdo a
 |---|---|
 | `docs/CONTEXTO.md` | Antes de qualquer decisão de arquitetura, escopo ou teste |
 | `docs/REGRAS_DO_MOTOR.md` | Antes de qualquer tarefa que toque o motor ou o formato do template |
-| `docs/exemplos/` | Para ver o formato concreto do template e da entrada do motor |
+| `docs/exemplos/` | Para ver o formato concreto do template e da entrada do motor (a entrada traz exemplos independentes, um por chamada) |
 | `docs/MODELO_DE_DADOS.md` | Antes de qualquer tarefa que toque o banco, as entidades ou as regras de laudos, templates e usuários |
 
 Se um arquivo da tabela não existir, avise e pergunte.

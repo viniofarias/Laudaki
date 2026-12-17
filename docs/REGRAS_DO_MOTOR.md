@@ -32,7 +32,9 @@ Cada chamada informa o tipo de exame, a estrutura anatômica e o campo alterado.
 - os campos filhos da opção, cada um com a sua escolha;
 - os valores dos placeholders, sempre em uma lista de objetos.
 
-Os identificadores recebidos devem corresponder aos do template. O formato de referência está em `exemplos/`.
+Os identificadores recebidos devem corresponder aos do template.
+
+`exemplos/entrada_motor.json` é uma coleção de exemplos **independentes**: cada objeto da lista é a entrada de uma única chamada, referente a um evento de alteração de um campo (com seus filhos). A lista não é uma sequência de eventos.
 
 ## 5. Tipos de campo
 
@@ -43,7 +45,7 @@ Os identificadores recebidos devem corresponder aos do template. O formato de re
   - **Folha:** tem `constatacoes` (`analise` e `opiniao`). A `opiniao` pode ser vazia.
   - **Composta:** tem `campos_filhos`, que só entram no preenchimento quando a opção é escolhida.
 - Cada campo filho é um fragmento do parágrafo da estrutura e segue a mesma regra de substituição e de separação da seção 3.
-- A ordem de recebimento e de montagem dos campos filhos é decidida na implementação.
+- A ordem em que os campos filhos chegam na entrada não importa. A montagem segue a seção 7.
 
 ### 5.2. Caixa de seleção (verdadeiro ou falso)
 
@@ -56,8 +58,9 @@ Os identificadores recebidos devem corresponder aos do template. O formato de re
 - Possui `introducao`, escrita uma única vez, e as opções `unico` e `multiplos`.
 - A lista de `placeholders` define a opção:
   - um objeto: `unico`;
-  - mais de um objeto: `multiplos`.
-- A Análise tem uma linha para cada objeto da lista, cada uma com os seus placeholders.
+  - mais de um objeto: `multiplos`;
+  - lista vazia: o achado é removido do laudo (Análise e Opinião).
+- A Análise tem uma linha para cada objeto da lista, na ordem recebida, cada uma com os seus placeholders.
 - A Opinião aparece **uma só vez**, qualquer que seja o número de objetos.
 
 ## 6. Placeholders
@@ -65,21 +68,37 @@ Os identificadores recebidos devem corresponder aos do template. O formato de re
 - Marcação `{nome}` dentro dos textos da `analise` e da `opiniao`. O nome deve coincidir com o enviado na entrada.
 - Um placeholder pode estar na Análise, na Opinião ou nas duas. O mesmo valor preenche todas as ocorrências.
 - Se o valor for uma lista de textos:
+  - um item: o próprio item;
   - dois itens: "A e B";
   - mais de dois: "A, B, ... e N".
-- Letras maiúsculas e minúsculas seguem o valor recebido do formulário. O motor não as altera.
+- **Placeholder ausente ou vazio** (presente no texto, mas sem valor na entrada, com texto vazio ou lista vazia): não é erro. A marcação `{nome}` permanece visível no texto até ser preenchida.
+- **Placeholder enviado que não existe** nos textos aplicados pelo campo (incluindo os campos filhos): é erro (seção 9).
 
-## 7. Opinião
+## 7. Ordem de montagem
 
-- Enquanto todo o exame estiver normal, vale a `opiniao_padrao`.
-- Quando uma escolha gera opinião de anormalidade, a `opiniao_padrao` é removida e as novas opiniões a substituem.
+- **Análise:** as estruturas anatômicas seguem a ordem do template. Dentro de cada estrutura, os campos e os campos filhos também seguem a ordem do template. Os fragmentos ficam na mesma linha, separados por um espaço.
+- **Achado:** começa em nova linha com a `introducao`, seguida de uma linha por objeto, na ordem recebida.
+- Estrutura anatômica sem texto não gera parágrafo.
+- **Opinião:** somente as opiniões não vazias, na ordem de estrutura, campo e campo filho do template, uma por linha.
+
+## 8. Opinião e maiúsculas
+
+- A Opinião sempre reflete o estado atual das escolhas. Se nenhuma escolha vigente tiver opinião não vazia, vale a `opiniao_padrao`. Se houver pelo menos uma, a `opiniao_padrao` não aparece. Quando o usuário retorna todas as escolhas para normal, a `opiniao_padrao` volta.
 - Opiniões vazias não adicionam conteúdo.
+- O motor não altera maiúsculas e minúsculas, nem dos textos do template nem dos valores recebidos. A grafia correta é responsabilidade do template e dos valores do formulário: valores inseridos no meio de uma frase devem chegar com a caixa adequada.
 
-## 8. Em aberto
+## 9. Erros
 
-Decidir na hora da implementação, sem preencher por suposição:
+- O motor recusa a chamada, com um erro que nomeia o problema, quando recebe:
+  - identificador inexistente no template (tipo de exame, estrutura anatômica, campo, opção ou campo filho);
+  - placeholder que não existe nos textos aplicados pelo campo.
+- Na recusa, o laudo permanece exatamente como estava.
 
-- ordem de montagem dos fragmentos e dos campos filhos;
-- tratamento de maiúsculas e minúsculas dos valores;
-- se a `opiniao_padrao` volta quando o usuário retorna todas as escolhas para normal;
-- comportamento quando falta um placeholder, ou quando o identificador recebido não existe no template;
+## 10. Consistência entre template e entrada
+
+- Cada exemplo de `exemplos/entrada_motor.json`, aplicado isoladamente sobre o template real (`backend/src/Laudaki.Api/Laudos/Templates/abdome_total.json`, o que é carregado no banco), deve ser aceito pelo motor sem erro.
+- Essa verificação é um teste automatizado. Qualquer mudança de identificador ou de placeholder no template que quebre os exemplos deve falhar o teste antes de o template ser atualizado em definitivo.
+
+## 11. Em aberto
+
+Nenhum ponto no momento.

@@ -7,15 +7,15 @@
       "identificador": "esteatose",
       "campos_filhos": [
         {
-          "identificador": "graduacao_esteatose",
-          "opcoes": {
-            "identificador": "grau_i"
-          }
-        },
-        {
           "identificador": "dimensoes_aumentadas_esteatose",
           "opcoes": {
             "identificador": "true"
+          }
+        },
+        {
+          "identificador": "graduacao_esteatose",
+          "opcoes": {
+            "identificador": "grau_i"
           }
         }
       ]
