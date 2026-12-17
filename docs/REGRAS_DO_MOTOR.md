@@ -14,7 +14,11 @@ Contexto geral: `CONTEXTO.md`. Formato dos dados: `exemplos/`.
 
 ## 2. Laudo inicial
 
-- Ao selecionar o tipo de exame, o template é carregado e o laudo nasce com a opção normal de cada estrutura anatômica.
+- Ao selecionar o tipo de exame, o template é carregado e o laudo nasce com a opção padrão de cada campo de cada estrutura anatômica.
+- Opção padrão, a mesma com que o formulário renderiza o campo:
+  - seleção única: a primeira opção do campo, na ordem do template. Por isso, nos campos de nível superior, a opção normal deve ser a primeira;
+  - caixa de seleção: `false`;
+  - achado: ausente, sem texto.
 - A Opinião inicial é a `opiniao_padrao` do template. Ela é única para todo o exame e representa o exame inteiramente normal.
 
 ## 3. Edição por campo
@@ -33,6 +37,8 @@ Cada chamada informa o tipo de exame, a estrutura anatômica e o campo alterado.
 - os valores dos placeholders, sempre em uma lista de objetos.
 
 Os identificadores recebidos devem corresponder aos do template.
+
+Cada chamada descreve o campo inteiro: opção, campos filhos e placeholders. O que ela traz substitui tudo o que havia naquele campo. Quando a opção escolhida é composta, a entrada traz a escolha de todos os seus campos filhos (o formulário os renderiza já com a opção padrão).
 
 `exemplos/entrada_motor.json` é uma coleção de exemplos **independentes**: cada objeto da lista é a entrada de uma única chamada, referente a um evento de alteração de um campo (com seus filhos). A lista não é uma sequência de eventos.
 
@@ -91,7 +97,8 @@ Os identificadores recebidos devem corresponder aos do template.
 
 - O motor recusa a chamada, com um erro que nomeia o problema, quando recebe:
   - identificador inexistente no template (tipo de exame, estrutura anatômica, campo, opção ou campo filho);
-  - placeholder que não existe nos textos aplicados pelo campo.
+  - placeholder que não existe nos textos aplicados pelo campo;
+  - opção composta sem a escolha de algum dos seus campos filhos.
 - Na recusa, o laudo permanece exatamente como estava.
 
 ## 10. Consistência entre template e entrada
