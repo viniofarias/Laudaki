@@ -82,7 +82,7 @@ Os campos de seleção única e os placeholders são descritos no template para 
 - `placeholders` é uma lista que declara os placeholders dos textos. No achado, fica no campo e vale para `unico` e `multiplos`. Na seleção única, fica na opção folha que usa os placeholders.
 - Cada item tem `identificador` (o nome usado entre chaves), `nome` (rótulo) e `controle`: `texto`, `numero`, `dropdown`, `radio` ou `caixas` (várias escolhas).
 - `dropdown`, `radio` e `caixas` têm `opcoes`: uma lista de textos, escritos como entram na frase. `texto` e `numero` não têm.
-- `numero` é um campo de texto com teclado numérico: o valor chega ao laudo como foi digitado.
+- `numero` aceita somente números não negativos, com vírgula decimal opcional, e tem passo de 1 (6,5 vira 7,5). O ponto digitado vira vírgula, e as casas decimais chegam ao laudo como foram digitadas. A restrição é do formulário: o motor não valida o valor.
 - O valor enviado ao motor é sempre texto. Com `caixas`, é uma lista de textos (seção 6).
 - A ordem da lista é a ordem dos campos no subformulário.
 
