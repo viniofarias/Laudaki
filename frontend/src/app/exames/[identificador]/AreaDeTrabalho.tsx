@@ -2,9 +2,10 @@
 
 import dynamic from "next/dynamic";
 import { useState } from "react";
-import { criarLaudo } from "../../../motor/motor";
-import type { Template } from "../../../motor/tipos";
+import { aplicarEntrada, criarLaudo } from "../../../motor/motor";
+import type { EntradaMotor, Template } from "../../../motor/tipos";
 import { montarConteudo } from "./conteudo";
+import type { ControleEditor } from "./EditorLaudo";
 import { PainelEstruturas } from "./PainelEstruturas";
 import estilos from "./laudo.module.css";
 
@@ -15,14 +16,23 @@ const EditorLaudo = dynamic(() => import("./EditorLaudo"), {
 });
 
 export function AreaDeTrabalho({ template }: { template: Template }) {
-  const [conteudoInicial] = useState(() => montarConteudo(criarLaudo(template)));
+  const [laudo, setLaudo] = useState(() => criarLaudo(template));
+  const [conteudoInicial] = useState(() => montarConteudo(laudo));
+  const [editor, setEditor] = useState<ControleEditor | null>(null);
+
+  function aplicar(entrada: EntradaMotor) {
+    if (!editor) return;
+    const novo = aplicarEntrada(laudo, entrada);
+    editor.substituir(laudo, novo, entrada.estrutura_anatomica);
+    setLaudo(novo);
+  }
 
   return (
     <main className={estilos.areaDeTrabalho}>
       <h1 className="visually-hidden">Laudo: {template.nome}</h1>
-      <PainelEstruturas estruturas={template.estruturas_anatomicas} />
+      <PainelEstruturas laudo={laudo} desabilitado={!editor} aoAlterar={aplicar} />
       <section aria-label="Laudo" className={estilos.painelLaudo}>
-        <EditorLaudo conteudo={conteudoInicial} />
+        <EditorLaudo conteudo={conteudoInicial} aoMontar={setEditor} />
       </section>
     </main>
   );

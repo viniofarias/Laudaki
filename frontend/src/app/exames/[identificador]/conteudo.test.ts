@@ -1,9 +1,15 @@
 import type { Op } from "quill";
+import Delta from "quill-delta";
 import { describe, expect, it } from "vitest";
 import { carregarTemplateReal } from "../../../motor/dadosDeTeste";
-import { aplicarEntrada, criarLaudo } from "../../../motor/motor";
+import { aplicarEntrada, criarLaudo, type Laudo } from "../../../motor/motor";
 import type { EstruturaAnatomica, Template } from "../../../motor/tipos";
-import { montarConteudo } from "./conteudo";
+import {
+  montarConteudo,
+  substituirTrechos,
+  trechosAlterados,
+  trechosPresentes,
+} from "./conteudo";
 
 function estrutura(identificador: string, analise: string, opiniao = ""): EstruturaAnatomica {
   return {
@@ -114,5 +120,189 @@ describe("montarConteudo", () => {
 
     expect(conteudo.filter((op) => op.insert === html)).toHaveLength(3);
     expect(conteudo.every((op) => typeof op.insert === "string")).toBe(true);
+  });
+});
+
+describe("substituirTrechos", () => {
+  const base = template([
+    estrutura("rim", "Rim.", "Opinião do rim."),
+    estrutura("baco", "Baço.", "Opinião do baço."),
+    estrutura("aorta", "Aorta.", "Opinião da aorta."),
+  ]);
+  const inicial = criarLaudo(base);
+
+  function escolher(laudo: Laudo, estrutura_anatomica: string, identificador: string): Laudo {
+    return aplicarEntrada(laudo, {
+      tipo_exame: "exame",
+      estrutura_anatomica,
+      campo: "condicoes",
+      opcoes: { identificador },
+    });
+  }
+
+  function substituir(editor: Op[], anterior: Laudo, novo: Laudo, alterada: string): Op[] {
+    const { mudanca } = substituirTrechos(editor, anterior, novo, alterada);
+    return new Delta(editor).compose(new Delta(mudanca)).ops;
+  }
+
+  // Simula o usuário apagando linhas inteiras no editor.
+  function apagar(ops: Op[], ...textos: string[]): Op[] {
+    return new Delta(ops).reduce<{ saida: Op[]; pular: boolean }>(
+      ({ saida, pular }, op) => {
+        if (pular) return { saida, pular: false };
+        if (textos.includes(String(op.insert))) return { saida, pular: true };
+        return { saida: [...saida, op], pular: false };
+      },
+      { saida: [], pular: false },
+    ).saida;
+  }
+
+  const textos = (ops: Op[]) => linhas(ops).map((l) => l.texto);
+
+  it("equivale a montar o laudo novo quando não há edição manual", () => {
+    let laudo = inicial;
+    let editor = montarConteudo(laudo);
+    const passos = [
+      ["baco", "alterado"],
+      ["rim", "alterado"],
+      ["aorta", "alterado"],
+      ["baco", "normal"],
+      ["rim", "normal"],
+      ["aorta", "normal"],
+    ];
+    for (const [alterada, opcao] of passos) {
+      const novo = escolher(laudo, alterada, opcao);
+      editor = substituir(editor, laudo, novo, alterada);
+      expect(editor).toEqual(new Delta(montarConteudo(novo)).ops);
+      laudo = novo;
+    }
+  });
+
+  it("preserva texto e formatação manuais das outras estruturas e descarta os da editada", () => {
+    const editor: Op[] = montarConteudo(inicial).map((op) => {
+      if (op.insert === "Baço.") return { insert: "Baço editado.", attributes: { bold: true } };
+      if (op.insert === "Rim.") return { insert: "Rim editado." };
+      return op;
+    });
+
+    const resultado = substituir(editor, inicial, escolher(inicial, "rim", "alterado"), "rim");
+
+    expect(resultado).toContainEqual({ insert: "Baço editado.", attributes: { bold: true } });
+    expect(textos(resultado)).toEqual([
+      "Exame",
+      "ANÁLISE:",
+      "Rim. Alterado.",
+      "Baço editado.",
+      "Aorta.",
+      "OPINIÃO:",
+      "Opinião do rim.",
+    ]);
+  });
+
+  it("não toca na opinião padrão editada enquanto ela continua valendo", () => {
+    const editor = montarConteudo(inicial).map((op) =>
+      op.insert === "Exame normal." ? { insert: "Exame normal, editado." } : op,
+    );
+    const { mudanca, trechos } = substituirTrechos(
+      editor,
+      inicial,
+      escolher(inicial, "rim", "normal"),
+      "rim",
+    );
+
+    expect(trechos).not.toContain("opiniao_padrao");
+    expect(textos(new Delta(editor).compose(new Delta(mudanca)).ops)).toContain(
+      "Exame normal, editado.",
+    );
+  });
+
+  it.each([
+    ["rim", "Rim.", ["Rim. Alterado.", "Baço.", "Aorta."]],
+    ["baco", "Baço.", ["Rim.", "Baço. Alterado.", "Aorta."]],
+    ["aorta", "Aorta.", ["Rim.", "Baço.", "Aorta. Alterado."]],
+  ])("devolve o parágrafo apagado de %s à posição do template", (alterada, texto, esperado) => {
+    const editor = apagar(montarConteudo(inicial), texto);
+    const novo = escolher(inicial, alterada, "alterado");
+
+    expect(textos(substituir(editor, inicial, novo, alterada)).slice(2, 5)).toEqual(esperado);
+  });
+
+  it("devolve a linha apagada da opinião à posição do template", () => {
+    const laudo = ["rim", "baco", "aorta"].reduce((l, e) => escolher(l, e, "alterado"), inicial);
+    const editor = apagar(montarConteudo(laudo), "Opinião do baço.");
+
+    expect(textos(substituir(editor, laudo, laudo, "baco")).slice(-3)).toEqual([
+      "Opinião do rim.",
+      "Opinião do baço.",
+      "Opinião da aorta.",
+    ]);
+  });
+
+  it("devolve o parágrafo à sua seção mesmo com todos os outros apagados", () => {
+    const semParagrafos = apagar(montarConteudo(inicial), "Rim.", "Baço.", "Aorta.");
+    const novo = escolher(inicial, "baco", "alterado");
+
+    expect(textos(substituir(semParagrafos, inicial, novo, "baco"))).toEqual([
+      "Exame",
+      "ANÁLISE:",
+      "Baço. Alterado.",
+      "OPINIÃO:",
+      "Opinião do baço.",
+    ]);
+    const semTitulo = apagar(semParagrafos, "ANÁLISE:");
+    expect(textos(substituir(semTitulo, inicial, novo, "baco"))).toEqual([
+      "Exame",
+      "Baço. Alterado.",
+      "OPINIÃO:",
+      "Opinião do baço.",
+    ]);
+  });
+
+  it("escreve no fim, na ordem das seções, quando o laudo inteiro foi apagado", () => {
+    const novo = escolher(inicial, "baco", "alterado");
+
+    const resultado = substituir([{ insert: "\n" }], inicial, novo, "baco");
+    expect(resultado.map((op) => op.insert).join("")).toBe(
+      "\nBaço. Alterado.\nOpinião do baço.\n",
+    );
+  });
+
+  it("substitui todas as linhas de um trecho com várias linhas", () => {
+    const laudo = criarLaudo(
+      template([estrutura("rim", "Achados:\nCisto."), estrutura("baco", "Baço.")]),
+    );
+    const novo = escolher(laudo, "rim", "alterado");
+
+    expect(textos(substituir(montarConteudo(laudo), laudo, novo, "rim")).slice(2, 5)).toEqual([
+      "Achados:",
+      "Cisto. Alterado.",
+      "Baço.",
+    ]);
+  });
+});
+
+describe("trechos editados à mão", () => {
+  const ops = montarConteudo(
+    criarLaudo(template([estrutura("rim", "Rim."), estrutura("baco", "Baço.")])),
+  );
+
+  it("aponta só o trecho digitado, formatado ou apagado", () => {
+    const inicioDoBaco = "Exame\nANÁLISE:\nRim.\n".length;
+    const editar = (mudanca: Delta) => new Delta(ops).compose(mudanca).ops;
+
+    const digitado = editar(new Delta().retain(inicioDoBaco).insert("X"));
+    expect(trechosAlterados(ops, digitado)).toEqual(["analise:baco"]);
+
+    const formatado = editar(new Delta().retain(inicioDoBaco).retain(4, { bold: true }));
+    expect(trechosAlterados(ops, formatado)).toEqual(["analise:baco"]);
+
+    const apagado = editar(new Delta().retain(inicioDoBaco).delete("Baço.\n".length));
+    expect(trechosAlterados(ops, apagado)).toEqual(["analise:baco"]);
+    expect(trechosPresentes(apagado)).toEqual(new Set(["analise:rim", "opiniao_padrao"]));
+  });
+
+  it("ignora edição fora dos trechos", () => {
+    const editado = new Delta(ops).compose(new Delta().insert("X")).ops;
+    expect(trechosAlterados(ops, editado)).toEqual([]);
   });
 });

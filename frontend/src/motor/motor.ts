@@ -1,8 +1,14 @@
 import { ErroMotor } from "./erro";
-import { achado, selecaoUnica, type EstadoCampo, type EstrategiaCampo } from "./estrategias";
+import {
+  achado,
+  escolhaPadrao,
+  selecaoUnica,
+  type EstadoCampo,
+  type EstrategiaCampo,
+} from "./estrategias";
 import type { Campo, EntradaMotor, EstruturaAnatomica, Template } from "./tipos";
 
-export { ErroMotor };
+export { ErroMotor, escolhaPadrao };
 export type { EstadoCampo };
 
 export interface Textos {

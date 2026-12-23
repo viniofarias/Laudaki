@@ -51,7 +51,8 @@ export function ehCaixaDeSelecao(campo: CampoSelecaoUnica): boolean {
   );
 }
 
-function escolhaPadrao(campo: CampoSelecaoUnica): EscolhaOpcao {
+// Também usada pelo formulário, para preencher os campos filhos de uma opção composta.
+export function escolhaPadrao(campo: CampoSelecaoUnica): EscolhaOpcao {
   const opcao = ehCaixaDeSelecao(campo) ? buscarOpcao(campo, "false") : campo.opcoes[0];
   const { identificador } = opcao;
   if ("constatacoes" in opcao) return { identificador };

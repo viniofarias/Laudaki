@@ -90,6 +90,130 @@
   font-weight: 800;
 }
 
+.semParametros {
+  margin: 24px 0 0;
+  color: var(--laudaki-texto-suave);
+  font-size: 13px;
+}
+
+/* Formulário de parâmetros */
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+  margin-top: 24px;
+}
+
+.formulario:disabled {
+  opacity: 0.6;
+}
+
+.campo,
+.detalhes {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.detalhes {
+  padding-left: 24px;
+}
+
+.grupoOpcoes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.tituloCampo {
+  float: none;
+  margin: 0 0 12px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--laudaki-borda);
+  color: var(--laudaki-primaria);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 18px;
+  text-transform: uppercase;
+}
+
+.rotuloCampo {
+  float: none;
+  margin: 0 0 4px;
+  color: var(--laudaki-texto-suave);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 15px;
+  text-transform: uppercase;
+}
+
+.opcao {
+  min-height: 0;
+  margin: 0;
+  padding-left: 24px;
+  color: var(--cor-documento);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+/* O [type] dá a especificidade para vencer a margem do Bootstrap. */
+.opcao input[type] {
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  margin-left: -24px;
+  border-color: var(--laudaki-borda-forte);
+}
+
+.opcao input:checked {
+  border-color: var(--laudaki-primaria);
+  background-color: var(--laudaki-primaria);
+}
+
+.opcao input:checked + label {
+  font-weight: 600;
+}
+
+.entrada {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  border-color: var(--laudaki-borda);
+  background-color: var(--laudaki-claro);
+  color: var(--cor-documento);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.passo {
+  width: 40px;
+  padding: 0;
+  border-color: var(--laudaki-borda);
+  background: #fff;
+  color: #475569;
+}
+
+.passo:hover {
+  border-color: var(--laudaki-borda);
+  background: var(--laudaki-claro);
+  color: var(--laudaki-primaria);
+}
+
+.opcao input:focus,
+.entrada:focus {
+  border-color: var(--laudaki-primaria);
+  box-shadow: 0 0 0 3px rgba(14, 116, 144, 0.2);
+}
+
+/* Fonte menor que 16px faz o Safari do iOS ampliar a página ao focar o campo. */
+@media (max-width: 767.98px) {
+  .entrada {
+    font-size: 16px;
+  }
+}
+
 .painelLaudo {
   display: flex;
   flex: 1;
