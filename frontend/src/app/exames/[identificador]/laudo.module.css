@@ -401,6 +401,31 @@
   margin-top: 32px;
 }
 
+/* Destaque da estrutura selecionada: as variáveis vêm de destaque.ts. As sombras formam o recuo e
+   a barra lateral sem deslocar o texto. */
+.folha [data-trecho] {
+  --fundo: var(--destaque-fundo, transparent);
+  --barra: var(--destaque-barra, transparent);
+  --acima: var(--destaque-acima, 0);
+
+  /* Mantém a linha fora da barra de formatação, que fica presa ao topo. */
+  scroll-margin: 72px 0 24px;
+  background-color: var(--fundo);
+  box-shadow:
+    0 var(--acima) 0 var(--fundo),
+    -8px 0 0 var(--fundo),
+    -8px var(--acima) 0 var(--fundo),
+    -11px 0 0 var(--barra),
+    -11px var(--acima) 0 var(--barra);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .folha [data-trecho] {
+    /* Só o fundo: animar também as sombras, em todas as linhas, atrasa a troca de estrutura. */
+    transition: background-color 150ms ease-out;
+  }
+}
+
 /* Título do exame: as maiúsculas são só visuais, o texto mantém a grafia do template. */
 .folha :global(.ql-editor) > h1:first-child {
   padding-bottom: 16px;
@@ -423,10 +448,15 @@
     flex-direction: row;
   }
 
+  /* Preso ao topo, com rolagem própria: continua à vista quando a página rola até um trecho. */
   .painelParametros {
+    position: sticky;
+    top: 0;
     display: flex;
     flex-shrink: 0;
+    align-self: flex-start;
     width: 576px;
+    height: 100vh;
     border-right: 1px solid var(--laudaki-borda);
     border-bottom: 0;
   }
@@ -435,6 +465,7 @@
     flex-direction: column;
     flex-shrink: 0;
     width: 180px;
+    overflow-y: auto;
     padding: 16px 12px;
     border-right: 1px solid var(--laudaki-borda);
     border-bottom: 0;
@@ -442,5 +473,6 @@
 
   .parametros {
     flex: 1;
+    overflow-y: auto;
   }
 }

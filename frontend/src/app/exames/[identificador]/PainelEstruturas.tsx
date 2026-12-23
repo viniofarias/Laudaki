@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import type { Laudo } from "../../../motor/motor";
 import type { EntradaMotor, EstruturaAnatomica } from "../../../motor/tipos";
 import { CampoAchado } from "./CampoAchado";
@@ -8,15 +7,27 @@ import { CampoSelecaoUnica } from "./CampoSelecaoUnica";
 import { montarEntrada, montarEntradaAchado } from "./formulario";
 import estilos from "./laudo.module.css";
 
-interface Props {
+interface PropsFormulario {
+  estrutura: EstruturaAnatomica;
   laudo: Laudo;
   desabilitado: boolean;
   aoAlterar: (entrada: EntradaMotor) => void;
 }
 
-export function PainelEstruturas({ laudo, desabilitado, aoAlterar }: Props) {
+interface Props extends Omit<PropsFormulario, "estrutura"> {
+  // Estrutura selecionada; ausente só se o template não tiver nenhuma.
+  identificador: string | undefined;
+  aoSelecionar: (identificador: string) => void;
+}
+
+export function PainelEstruturas({
+  laudo,
+  identificador,
+  desabilitado,
+  aoSelecionar,
+  aoAlterar,
+}: Props) {
   const estruturas = laudo.template.estruturas_anatomicas;
-  const [identificador, setIdentificador] = useState(estruturas[0]?.identificador);
   const selecionada = estruturas.find((e) => e.identificador === identificador);
 
   return (
@@ -28,18 +39,18 @@ export function PainelEstruturas({ laudo, desabilitado, aoAlterar }: Props) {
             type="button"
             className={estilos.itemEstrutura}
             aria-current={estrutura.identificador === identificador}
-            onClick={() => setIdentificador(estrutura.identificador)}
+            onClick={() => aoSelecionar(estrutura.identificador)}
           >
             {estrutura.nome}
           </button>
         ))}
       </nav>
-      <section className={estilos.parametros}>
+      {/* A chave recria o formulário e devolve a rolagem dele ao topo ao trocar de estrutura. */}
+      <section key={identificador} className={estilos.parametros}>
         {selecionada ? (
           <>
             <h2 className={estilos.tituloParametros}>Parâmetros: {selecionada.nome}</h2>
             <Formulario
-              key={selecionada.identificador}
               estrutura={selecionada}
               laudo={laudo}
               desabilitado={desabilitado}
@@ -52,12 +63,7 @@ export function PainelEstruturas({ laudo, desabilitado, aoAlterar }: Props) {
   );
 }
 
-function Formulario({
-  estrutura,
-  laudo,
-  desabilitado,
-  aoAlterar,
-}: Props & { estrutura: EstruturaAnatomica }) {
+function Formulario({ estrutura, laudo, desabilitado, aoAlterar }: PropsFormulario) {
   if (estrutura.campos.length === 0) {
     return <p className={estilos.semParametros}>Esta estrutura não possui parâmetros.</p>;
   }

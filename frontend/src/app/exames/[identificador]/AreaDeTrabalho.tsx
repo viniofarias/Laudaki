@@ -5,6 +5,7 @@ import { useState } from "react";
 import { aplicarEntrada, criarLaudo } from "../../../motor/motor";
 import type { EntradaMotor, Template } from "../../../motor/tipos";
 import { montarConteudo } from "./conteudo";
+import { regraDeDestaque } from "./destaque";
 import type { ControleEditor } from "./EditorLaudo";
 import { PainelEstruturas } from "./PainelEstruturas";
 import estilos from "./laudo.module.css";
@@ -19,6 +20,7 @@ export function AreaDeTrabalho({ template }: { template: Template }) {
   const [laudo, setLaudo] = useState(() => criarLaudo(template));
   const [conteudoInicial] = useState(() => montarConteudo(laudo));
   const [editor, setEditor] = useState<ControleEditor | null>(null);
+  const [selecionada, setSelecionada] = useState(template.estruturas_anatomicas[0]?.identificador);
 
   function aplicar(entrada: EntradaMotor) {
     if (!editor) return;
@@ -27,10 +29,23 @@ export function AreaDeTrabalho({ template }: { template: Template }) {
     setLaudo(novo);
   }
 
+  function selecionar(estrutura: string) {
+    if (estrutura === selecionada) return;
+    setSelecionada(estrutura);
+    editor?.rolarAte(estrutura);
+  }
+
   return (
     <main className={estilos.areaDeTrabalho}>
       <h1 className="visually-hidden">Laudo: {template.nome}</h1>
-      <PainelEstruturas laudo={laudo} desabilitado={!editor} aoAlterar={aplicar} />
+      {selecionada ? <style>{regraDeDestaque(selecionada)}</style> : null}
+      <PainelEstruturas
+        laudo={laudo}
+        identificador={selecionada}
+        desabilitado={!editor}
+        aoSelecionar={selecionar}
+        aoAlterar={aplicar}
+      />
       <section aria-label="Laudo" className={estilos.painelLaudo}>
         <EditorLaudo conteudo={conteudoInicial} aoMontar={setEditor} />
       </section>

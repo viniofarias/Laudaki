@@ -5,13 +5,18 @@ import type { Op } from "quill";
 import { memo, useCallback, useState } from "react";
 import type { Laudo } from "../../../motor/motor";
 import { BarraFormatacao } from "./BarraFormatacao";
-import { substituirTrechos, trechosAlterados, trechosPresentes } from "./conteudo";
+import { substituirTrechos, trechoDe, trechosAlterados, trechosPresentes } from "./conteudo";
 import Quill from "./quill";
 import estilos from "./laudo.module.css";
 
 export interface ControleEditor {
   substituir(anterior: Laudo, novo: Laudo, estrutura: string): void;
+  // Só rola com formulário e laudo lado a lado, e se o trecho estiver fora da área visível.
+  rolarAte(estrutura: string): void;
 }
+
+// Mesmo limite de laudo.module.css.
+const LADO_A_LADO = "(min-width: 1200px)";
 
 interface Props {
   conteudo: Op[];
@@ -43,6 +48,14 @@ function criarControle(editor: Quill): ControleEditor {
         editor.history.clear();
         editadosPeloUsuario.clear();
       }
+    },
+    rolarAte(estrutura) {
+      if (!window.matchMedia(LADO_A_LADO).matches) return;
+      const linhas = [...editor.root.querySelectorAll<HTMLElement>("[data-trecho]")];
+      const primeiraLinha = (secao: "analise" | "opiniao") =>
+        linhas.find((linha) => linha.dataset.trecho === trechoDe(secao, estrutura));
+      // A rolagem suave, e a exceção de `prefers-reduced-motion`, vêm do Bootstrap.
+      (primeiraLinha("analise") ?? primeiraLinha("opiniao"))?.scrollIntoView({ block: "nearest" });
     },
   };
 }
