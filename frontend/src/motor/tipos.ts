@@ -5,10 +5,24 @@ export interface Constatacoes {
   opiniao: string;
 }
 
+// `controle` e `placeholders` servem só ao formulário; o motor os ignora (REGRAS_DO_MOTOR.md, seção 5.4).
+
+export type ControleCampo = "radio" | "dropdown" | "checkbox";
+
+export type DeclaracaoPlaceholder = {
+  identificador: string;
+  nome: string;
+} & (
+  | { controle: "texto" | "numero" }
+  | { controle: "dropdown" | "radio" | "caixas"; opcoes: string[] }
+);
+
 export interface OpcaoFolha {
   identificador: string;
   // Ausente nas opções de caixa de seleção e de achado.
   nome?: string;
+  // No achado, a declaração fica no campo.
+  placeholders?: DeclaracaoPlaceholder[];
   constatacoes: Constatacoes;
 }
 
@@ -24,6 +38,7 @@ export interface CampoSelecaoUnica {
   identificador: string;
   nome: string;
   tipo_campo: "selecao_unica";
+  controle: ControleCampo;
   opcoes: Opcao[];
 }
 
@@ -32,6 +47,8 @@ export interface CampoAchado {
   nome: string;
   tipo_campo: "achado";
   introducao: string;
+  // Vale para `unico` e `multiplos`.
+  placeholders?: DeclaracaoPlaceholder[];
   // `unico` e `multiplos`.
   opcoes: OpcaoFolha[];
 }

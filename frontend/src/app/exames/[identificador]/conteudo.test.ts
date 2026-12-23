@@ -14,6 +14,7 @@ function estrutura(identificador: string, analise: string, opiniao = ""): Estrut
         identificador: "condicoes",
         nome: "Condições",
         tipo_campo: "selecao_unica",
+        controle: "radio",
         opcoes: [
           { identificador: "normal", constatacoes: { analise, opiniao: "" } },
           { identificador: "alterado", constatacoes: { analise: `${analise} Alterado.`, opiniao } },

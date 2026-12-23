@@ -73,10 +73,10 @@
     },
     "placeholders": [
       {
-        "graduacao": "Leve",
+        "graduacao": "leve",
         "tipo": [
-          "intra-hepática",
-          "extra-hepática"
+          "intra-hepáticas",
+          "extra-hepáticas"
         ]
       }
     ]

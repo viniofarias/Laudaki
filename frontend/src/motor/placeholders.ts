@@ -18,7 +18,7 @@ export function preencher(texto: string, valores: Placeholders | undefined): str
   });
 }
 
-function nomesNosTextos(textos: readonly string[]): Set<string> {
+export function nomesNosTextos(textos: readonly string[]): Set<string> {
   const nomes = new Set<string>();
   for (const texto of textos) {
     for (const [, nome] of texto.matchAll(MARCACAO)) nomes.add(nome);

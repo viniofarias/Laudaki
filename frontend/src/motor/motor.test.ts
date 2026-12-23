@@ -120,6 +120,7 @@ const templateMinimo: Template = {
           identificador: "aspecto",
           nome: "Aspecto",
           tipo_campo: "selecao_unica",
+          controle: "radio",
           opcoes: [
             { identificador: "normal", constatacoes: { analise: "Órgão normal.", opiniao: "" } },
           ],
@@ -128,6 +129,7 @@ const templateMinimo: Template = {
           identificador: "achado_extra",
           nome: "Achado extra",
           tipo_campo: "selecao_unica",
+          controle: "checkbox",
           opcoes: [
             {
               identificador: "true",

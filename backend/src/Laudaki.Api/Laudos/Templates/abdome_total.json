@@ -12,6 +12,7 @@
           "identificador": "parenquima_hepatico",
           "nome": "Parênquima hepático",
           "tipo_campo": "selecao_unica",
+          "controle": "radio",
           "opcoes": [
             {
               "identificador": "normal",
@@ -29,6 +30,7 @@
                   "identificador": "dimensoes_hepatomegalia",
                   "nome": "Padrão do aumento",
                   "tipo_campo": "selecao_unica",
+                  "controle": "dropdown",
                   "opcoes": [
                     {
                       "identificador": "custa_lobo_direito",
@@ -66,6 +68,7 @@
                   "identificador": "dimensoes_aumentadas_esteatose",
                   "nome": "Dimensões aumentadas",
                   "tipo_campo": "selecao_unica",
+                  "controle": "checkbox",
                   "opcoes": [
                     {
                       "identificador": "false",
@@ -87,6 +90,7 @@
                   "identificador": "graduacao_esteatose",
                   "nome": "Graduação",
                   "tipo_campo": "selecao_unica",
+                  "controle": "dropdown",
                   "opcoes": [
                     {
                       "identificador": "nao_graduar",
@@ -147,6 +151,19 @@
           "nome": "Hemangiomas",
           "tipo_campo": "achado",
           "introducao": "Hemangiomas:",
+          "placeholders": [
+            {
+              "identificador": "dimensao",
+              "nome": "Dimensão (cm)",
+              "controle": "numero"
+            },
+            {
+              "identificador": "segmento",
+              "nome": "Segmento",
+              "controle": "dropdown",
+              "opcoes": ["I", "II", "III", "IVa", "IVb", "V", "VI", "VII", "VIII"]
+            }
+          ],
           "opcoes": [
             {
               "identificador": "unico",
@@ -169,6 +186,41 @@
           "nome": "Nódulos",
           "tipo_campo": "achado",
           "introducao": "Nódulos:",
+          "placeholders": [
+            {
+              "identificador": "ecogenicidade",
+              "nome": "Ecogenicidade",
+              "controle": "dropdown",
+              "opcoes": ["hipoecogênica", "isoecogênica", "hiperecogênica"]
+            },
+            {
+              "identificador": "contorno",
+              "nome": "Contornos",
+              "controle": "dropdown",
+              "opcoes": ["regulares", "lobulados", "irregulares"]
+            },
+            {
+              "identificador": "dimensao_1",
+              "nome": "Dimensão 1 (cm)",
+              "controle": "numero"
+            },
+            {
+              "identificador": "dimensao_2",
+              "nome": "Dimensão 2 (cm)",
+              "controle": "numero"
+            },
+            {
+              "identificador": "dimensao_3",
+              "nome": "Dimensão 3 (cm)",
+              "controle": "numero"
+            },
+            {
+              "identificador": "segmento",
+              "nome": "Segmento",
+              "controle": "dropdown",
+              "opcoes": ["I", "II", "III", "IVa", "IVb", "V", "VI", "VII", "VIII"]
+            }
+          ],
           "opcoes": [
             {
               "identificador": "unico",
@@ -191,6 +243,19 @@
           "nome": "Cistos",
           "tipo_campo": "achado",
           "introducao": "Cistos:",
+          "placeholders": [
+            {
+              "identificador": "dimensao",
+              "nome": "Dimensão (cm)",
+              "controle": "numero"
+            },
+            {
+              "identificador": "segmento",
+              "nome": "Segmento",
+              "controle": "dropdown",
+              "opcoes": ["I", "II", "III", "IVa", "IVb", "V", "VI", "VII", "VIII"]
+            }
+          ],
           "opcoes": [
             {
               "identificador": "unico",
@@ -213,6 +278,14 @@
           "nome": "Calcificações",
           "tipo_campo": "achado",
           "introducao": "Calcificações:",
+          "placeholders": [
+            {
+              "identificador": "segmento",
+              "nome": "Segmento",
+              "controle": "dropdown",
+              "opcoes": ["I", "II", "III", "IVa", "IVb", "V", "VI", "VII", "VIII"]
+            }
+          ],
           "opcoes": [
             {
               "identificador": "unico",
@@ -235,6 +308,29 @@
           "nome": "Coleções",
           "tipo_campo": "achado",
           "introducao": "Coleções:",
+          "placeholders": [
+            {
+              "identificador": "dimensao_1",
+              "nome": "Dimensão 1 (cm)",
+              "controle": "numero"
+            },
+            {
+              "identificador": "dimensao_2",
+              "nome": "Dimensão 2 (cm)",
+              "controle": "numero"
+            },
+            {
+              "identificador": "dimensao_3",
+              "nome": "Dimensão 3 (cm)",
+              "controle": "numero"
+            },
+            {
+              "identificador": "segmento",
+              "nome": "Segmento",
+              "controle": "dropdown",
+              "opcoes": ["I", "II", "III", "IVa", "IVb", "V", "VI", "VII", "VIII"]
+            }
+          ],
           "opcoes": [
             {
               "identificador": "unico",
@@ -262,6 +358,7 @@
           "identificador": "condicoes",
           "nome": "Calibre",
           "tipo_campo": "selecao_unica",
+          "controle": "radio",
           "opcoes": [
             {
               "identificador": "normal",
@@ -274,6 +371,13 @@
             {
               "identificador": "aumentada",
               "nome": "Aumentado",
+              "placeholders": [
+                {
+                  "identificador": "dimensao",
+                  "nome": "Dimensão (cm)",
+                  "controle": "numero"
+                }
+              ],
               "constatacoes": {
                 "analise": "Veia porta pérvia, de calibre aumentado, medindo {dimensao} cm.",
                 "opiniao": "Veia porta pérvia e de calibre aumentado."
@@ -291,6 +395,7 @@
           "identificador": "condicoes",
           "nome": "Calibre",
           "tipo_campo": "selecao_unica",
+          "controle": "radio",
           "opcoes": [
             {
               "identificador": "normal",
@@ -303,6 +408,20 @@
             {
               "identificador": "dilatado",
               "nome": "Dilatado",
+              "placeholders": [
+                {
+                  "identificador": "graduacao",
+                  "nome": "Graduação",
+                  "controle": "dropdown",
+                  "opcoes": ["leve", "moderada", "acentuada"]
+                },
+                {
+                  "identificador": "tipo",
+                  "nome": "Tipo",
+                  "controle": "caixas",
+                  "opcoes": ["intra-hepáticas", "extra-hepáticas"]
+                }
+              ],
               "constatacoes": {
                 "analise": "Dilatação {graduacao} das vias biliares {tipo}.",
                 "opiniao": "Dilatação {graduacao} das vias biliares {tipo}."
@@ -314,6 +433,7 @@
           "identificador": "calculo_obstrutivo",
           "nome": "Cálculo obstrutivo",
           "tipo_campo": "selecao_unica",
+          "controle": "checkbox",
           "opcoes": [
             {
               "identificador": "false",
@@ -324,6 +444,13 @@
             },
             {
               "identificador": "true",
+              "placeholders": [
+                {
+                  "identificador": "dimensao",
+                  "nome": "Dimensão (cm)",
+                  "controle": "numero"
+                }
+              ],
               "constatacoes": {
                 "analise": "Cálculo obstrutivo medindo {dimensao} cm.",
                 "opiniao": "Cálculo obstrutivo encontrado."
@@ -335,6 +462,7 @@
           "identificador": "coledoco",
           "nome": "Medida do colédoco",
           "tipo_campo": "selecao_unica",
+          "controle": "checkbox",
           "opcoes": [
             {
               "identificador": "false",
@@ -345,6 +473,13 @@
             },
             {
               "identificador": "true",
+              "placeholders": [
+                {
+                  "identificador": "dimensao",
+                  "nome": "Dimensão (cm)",
+                  "controle": "numero"
+                }
+              ],
               "constatacoes": {
                 "analise": "O colédoco mede cerca de {dimensao} cm.",
                 "opiniao": ""
@@ -367,6 +502,7 @@
           "identificador": "morfologia_ecotextura",
           "nome": "Morfologia e ecotextura",
           "tipo_campo": "selecao_unica",
+          "controle": "radio",
           "opcoes": [
             {
               "identificador": "normal",
@@ -406,6 +542,7 @@
           "identificador": "visualizacao",
           "nome": "Parcialmente caracterizado",
           "tipo_campo": "selecao_unica",
+          "controle": "checkbox",
           "opcoes": [
             {
               "identificador": "false",
@@ -427,6 +564,7 @@
           "identificador": "duto_pancreatico",
           "nome": "Dilatação do ducto pancreático",
           "tipo_campo": "selecao_unica",
+          "controle": "checkbox",
           "opcoes": [
             {
               "identificador": "false",
@@ -437,6 +575,13 @@
             },
             {
               "identificador": "true",
+              "placeholders": [
+                {
+                  "identificador": "dimensao",
+                  "nome": "Dimensão (cm)",
+                  "controle": "numero"
+                }
+              ],
               "constatacoes": {
                 "analise": "Dilatação do ducto pancreático principal, com calibre de até {dimensao} cm.",
                 "opiniao": "Dilatação do ducto pancreático principal."
