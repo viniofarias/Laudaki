@@ -3,8 +3,9 @@
 import { useState } from "react";
 import type { Laudo } from "../../../motor/motor";
 import type { EntradaMotor, EstruturaAnatomica } from "../../../motor/tipos";
+import { CampoAchado } from "./CampoAchado";
 import { CampoSelecaoUnica } from "./CampoSelecaoUnica";
-import { montarEntrada } from "./formulario";
+import { montarEntrada, montarEntradaAchado } from "./formulario";
 import estilos from "./laudo.module.css";
 
 interface Props {
@@ -67,8 +68,26 @@ function Formulario({
     <fieldset disabled={desabilitado} className={estilos.formulario}>
       <legend className="visually-hidden">Parâmetros: {estrutura.nome}</legend>
       {estrutura.campos.map((campo) => {
-        if (campo.tipo_campo !== "selecao_unica") return null;
         const { opcoes, placeholders } = preenchimento[campo.identificador];
+        if (campo.tipo_campo === "achado") {
+          return (
+            <CampoAchado
+              key={campo.identificador}
+              campo={campo}
+              itens={placeholders}
+              aoAlterar={(itens) =>
+                aoAlterar(
+                  montarEntradaAchado(
+                    laudo.template.identificador,
+                    estrutura.identificador,
+                    campo,
+                    itens,
+                  ),
+                )
+              }
+            />
+          );
+        }
         if (!opcoes) return null;
         return (
           <CampoSelecaoUnica

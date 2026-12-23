@@ -207,6 +207,73 @@
   box-shadow: 0 0 0 3px rgba(14, 116, 144, 0.2);
 }
 
+/* Achados: um cartão por item */
+/* O espaço vem da margem de cada item: a negativa anula o vão da lista vazia sem :empty,
+   que obrigaria o navegador a recalcular o bloco no primeiro item. */
+.itens {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: -10px;
+}
+
+.item {
+  margin-bottom: 10px;
+  padding: 12px;
+  border: 1px solid var(--laudaki-borda);
+  border-radius: 6px;
+  background: var(--laudaki-claro);
+}
+
+.camposDoItem {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
+  gap: 12px;
+}
+
+.item legend {
+  margin-bottom: 8px;
+  color: var(--cor-documento);
+}
+
+.item .entrada {
+  background-color: #fff;
+}
+
+.botaoItem {
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+
+.adicionarItem,
+.adicionarItem:is(:hover, :active, :disabled) {
+  border-color: var(--laudaki-primaria);
+  background: var(--laudaki-primaria);
+  color: #fff;
+}
+
+.adicionarItem:hover {
+  border-color: var(--laudaki-primaria-escura);
+  background: var(--laudaki-primaria-escura);
+}
+
+.removerItem,
+.removerItem:is(:hover, :active, :disabled) {
+  border-color: var(--laudaki-borda-forte);
+  background: #fff;
+  color: #475569;
+}
+
+.removerItem:hover {
+  background: var(--laudaki-claro);
+}
+
+.botaoItem:focus-visible {
+  outline: 2px solid var(--laudaki-primaria);
+  outline-offset: 2px;
+}
+
 /* Fonte menor que 16px faz o Safari do iOS ampliar a página ao focar o campo. */
 @media (max-width: 767.98px) {
   .entrada {

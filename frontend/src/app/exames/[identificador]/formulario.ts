@@ -1,10 +1,12 @@
 import { escolhaPadrao } from "../../../motor/motor";
 import type {
+  CampoAchado,
   CampoSelecaoUnica,
   DeclaracaoPlaceholder,
   EntradaMotor,
   EscolhaOpcao,
   Placeholders,
+  ValorPlaceholder,
 } from "../../../motor/tipos";
 
 // Ao escolher uma opção composta, os campos filhos já entram com a opção padrão de cada um.
@@ -78,6 +80,30 @@ export function montarEntrada(
     opcoes,
     placeholders: vigentes.length > 0 ? [Object.fromEntries(vigentes)] : [],
   };
+}
+
+// A lista vai completa: ela substitui a anterior, e a quantidade de itens define a opção do achado.
+export function montarEntradaAchado(
+  tipoExame: string,
+  estrutura: string,
+  campo: CampoAchado,
+  itens: readonly Placeholders[],
+): EntradaMotor {
+  return {
+    tipo_exame: tipoExame,
+    estrutura_anatomica: estrutura,
+    campo: campo.identificador,
+    placeholders: [...itens],
+  };
+}
+
+export function alterarItem(
+  itens: readonly Placeholders[],
+  indice: number,
+  identificador: string,
+  valor: ValorPlaceholder,
+): Placeholders[] {
+  return itens.map((item, i) => (i === indice ? { ...item, [identificador]: valor } : item));
 }
 
 // Mantém a ordem do template, qualquer que seja a ordem dos cliques.

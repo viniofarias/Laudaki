@@ -1,14 +1,21 @@
 import { describe, expect, it } from "vitest";
 import { carregarTemplateReal } from "../../../motor/dadosDeTeste";
 import { aplicarEntrada, criarLaudo } from "../../../motor/motor";
-import type { CampoSelecaoUnica, EscolhaOpcao, Placeholders } from "../../../motor/tipos";
+import type {
+  CampoAchado,
+  CampoSelecaoUnica,
+  EscolhaOpcao,
+  Placeholders,
+} from "../../../motor/tipos";
 import {
+  alterarItem,
   alternarCaixa,
   completarNumero,
   descartarPlaceholders,
   escolherOpcao,
   lerNumero,
   montarEntrada,
+  montarEntradaAchado,
   somarPasso,
   trocarFilho,
 } from "./formulario";
@@ -135,6 +142,67 @@ describe("descartarPlaceholders", () => {
     expect(descartarPlaceholders(coledoco, { identificador: "true" }, valores)).toEqual({
       graduacao: "leve",
     });
+  });
+});
+
+describe("montagem da entrada do achado", () => {
+  const cistos = template.estruturas_anatomicas
+    .find((e) => e.identificador === "figado")
+    ?.campos.find((c): c is CampoAchado => c.identificador === "cistos");
+  if (!cistos) throw new Error("Achado cistos não existe");
+  const linha = (segmento: string, dimensao: string) =>
+    `- Imagem cística hepática, anecoica, de contornos regulares, localizada no segmento ${segmento} e medindo ${dimensao} cm.`;
+
+  const comItens = (itens: Placeholders[]) => {
+    const entrada = montarEntradaAchado(template.identificador, "figado", cistos, itens);
+    const { analise, opiniao } = aplicarEntrada(criarLaudo(template), entrada).textos.figado;
+    // A primeira linha é a do parênquima.
+    return { entrada, achado: analise.split("\n").slice(1), opiniao };
+  };
+
+  it("sem itens, envia a lista vazia e o achado não aparece", () => {
+    const { entrada, achado, opiniao } = comItens([]);
+    expect(entrada).toEqual({
+      tipo_exame: "abdome_total",
+      estrutura_anatomica: "figado",
+      campo: "cistos",
+      placeholders: [],
+    });
+    expect(achado).toEqual([]);
+    expect(opiniao).toBe("");
+  });
+
+  it("um item vazio mantém as marcações e usa a opinião no singular", () => {
+    const { entrada, achado, opiniao } = comItens([{}]);
+    expect(entrada.placeholders).toEqual([{}]);
+    expect(achado).toEqual(["Cistos:", linha("{segmento}", "{dimensao}")]);
+    expect(opiniao).toBe("Cisto hepático simples.");
+  });
+
+  it("vários itens vão completos, na ordem, com uma só opinião no plural", () => {
+    const itens: Placeholders[] = [
+      { segmento: "VI", dimensao: "1,5" },
+      {},
+      { segmento: "I", dimensao: "" },
+    ];
+    const { entrada, achado, opiniao } = comItens(itens);
+    expect(entrada.placeholders).toEqual(itens);
+    expect(achado).toEqual([
+      "Cistos:",
+      linha("VI", "1,5"),
+      linha("{segmento}", "{dimensao}"),
+      linha("I", "{dimensao}"),
+    ]);
+    expect(opiniao).toBe("Cistos hepáticos simples.");
+  });
+
+  it("alterarItem muda só o item indicado, sem tocar na lista recebida", () => {
+    const itens: Placeholders[] = [{ segmento: "VI", dimensao: "1,5" }, { segmento: "I" }];
+    expect(alterarItem(itens, 1, "dimensao", "2,0")).toEqual([
+      { segmento: "VI", dimensao: "1,5" },
+      { segmento: "I", dimensao: "2,0" },
+    ]);
+    expect(itens[1]).toEqual({ segmento: "I" });
   });
 });
 

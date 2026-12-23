@@ -3,7 +3,7 @@ import Delta from "quill-delta";
 import { describe, expect, it } from "vitest";
 import { carregarTemplateReal } from "../../../motor/dadosDeTeste";
 import { aplicarEntrada, criarLaudo, type Laudo } from "../../../motor/motor";
-import type { EstruturaAnatomica, Template } from "../../../motor/tipos";
+import type { EstruturaAnatomica, Placeholders, Template } from "../../../motor/tipos";
 import {
   montarConteudo,
   substituirTrechos,
@@ -278,6 +278,80 @@ describe("substituirTrechos", () => {
       "Cisto. Alterado.",
       "Baço.",
     ]);
+  });
+});
+
+describe("achados no editor", () => {
+  const PADRAO = "Estudo ultrassonográfico sem alterações significativas.";
+  const inicial = criarLaudo(carregarTemplateReal());
+
+  const comItens = (laudo: Laudo, campo: string, placeholders: Placeholders[]) =>
+    aplicarEntrada(laudo, {
+      tipo_exame: "abdome_total",
+      estrutura_anatomica: "figado",
+      campo,
+      placeholders,
+    });
+
+  function atualizar(editor: Op[], anterior: Laudo, novo: Laudo): Op[] {
+    const { mudanca } = substituirTrechos(editor, anterior, novo, "figado");
+    return new Delta(editor).compose(new Delta(mudanca)).ops;
+  }
+
+  const textosDe = (ops: Op[], trecho: string) =>
+    linhas(ops).filter((l) => l.trecho === trecho).map((l) => l.texto);
+
+  it("acompanha adicionar, alterar e remover, com a opinião no singular e no plural", () => {
+    const passos: [Placeholders[], string][] = [
+      [[{}], "Cisto hepático simples."],
+      [[{ segmento: "VI" }], "Cisto hepático simples."],
+      [[{ segmento: "VI" }, {}], "Cistos hepáticos simples."],
+      [[{ segmento: "VI", dimensao: "1,5" }, {}], "Cistos hepáticos simples."],
+      [[{ segmento: "VI", dimensao: "1,5" }], "Cisto hepático simples."],
+      [[], PADRAO],
+    ];
+    let laudo = inicial;
+    let editor = montarConteudo(laudo);
+    for (const [itens, opiniao] of passos) {
+      const novo = comItens(laudo, "cistos", itens);
+      editor = atualizar(editor, laudo, novo);
+      laudo = novo;
+
+      expect(editor).toEqual(new Delta(montarConteudo(novo)).ops);
+      // Parênquima, introdução e uma linha por item.
+      expect(textosDe(editor, "analise:figado")).toHaveLength(
+        itens.length === 0 ? 1 : 2 + itens.length,
+      );
+      const trecho = itens.length === 0 ? "opiniao_padrao" : "opiniao:figado";
+      expect(textosDe(editor, trecho)).toEqual([opiniao]);
+    }
+    expect(editor).toEqual(new Delta(montarConteudo(inicial)).ops);
+  });
+
+  it("mantém os outros achados da estrutura, na ordem do template", () => {
+    const comCisto = comItens(inicial, "cistos", [{ segmento: "II" }]);
+    const comOsDois = comItens(comCisto, "hemangiomas", [{ segmento: "V" }]);
+    const editor = atualizar(montarConteudo(comCisto), comCisto, comOsDois);
+
+    expect(textosDe(editor, "analise:figado").slice(1)).toEqual([
+      "Hemangiomas:",
+      expect.stringContaining("segmento V "),
+      "Cistos:",
+      expect.stringContaining("segmento II "),
+    ]);
+  });
+
+  it("preserva a edição manual de outra estrutura", () => {
+    const editado = "Pâncreas editado à mão.";
+    const original = inicial.textos.pancreas.analise;
+    let editor = montarConteudo(inicial).map((op) =>
+      op.insert === original ? { insert: editado } : op,
+    );
+    const comCisto = comItens(inicial, "cistos", [{}]);
+    editor = atualizar(editor, inicial, comCisto);
+    expect(textosDe(editor, "analise:pancreas")).toEqual([editado]);
+    editor = atualizar(editor, comCisto, comItens(comCisto, "cistos", []));
+    expect(textosDe(editor, "analise:pancreas")).toEqual([editado]);
   });
 });
 
