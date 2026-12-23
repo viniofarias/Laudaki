@@ -118,6 +118,8 @@ O TypeScript também deverá contribuir para:
 - Se o usuário apagou o parágrafo de uma estrutura e depois alterou o formulário dela, o parágrafo volta na posição da estrutura, na ordem do template.
 - No formulário, o dropdown de placeholder começa vazio, e a marcação fica visível no laudo até a escolha. Estrutura sem campos avisa que não há parâmetros.
 - Trocar de estrutura e alterar um campo devem responder em menos de 100 ms, no build de produção e com a CPU limitada em 4x.
+- O trecho da estrutura selecionada (Análise e Opinião) fica destacado só pelo estilo, sem mudar o texto, o Ctrl+Z, o que é copiado ou o que será exportado. A tela rola até ele apenas ao trocar de estrutura, e só quando formulário e laudo estão lado a lado.
+- Quando formulário e laudo estão lado a lado, o formulário fica fixo na tela enquanto o laudo rola.
 
 ### 4.2. Backend
 
