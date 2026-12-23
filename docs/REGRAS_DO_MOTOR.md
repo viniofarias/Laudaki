@@ -9,7 +9,7 @@ Contexto geral: `CONTEXTO.md`. Formato dos dados: `exemplos/`.
 - Compõe o texto do laudo (Análise e Opinião) a partir de um template e das escolhas do usuário.
 - Roda no frontend, como unidade isolada, sem dependência de UI nem de rede.
 - É um núcleo único: serve a qualquer template e a qualquer tipo de campo. O comportamento vem dos dados de entrada, não de código específico de um exame.
-- Os campos `nome` e `descricao` do template (na raiz e nas estruturas anatômicas) servem só à exibição. O motor os ignora.
+- Os campos `nome` e `descricao` do template servem só à exibição, e o motor os ignora. Têm `nome` a raiz, as estruturas anatômicas, os campos, os campos filhos e as opções de seleção única (exceto as de caixa de seleção).
 - Estrutura anatômica sem campos é válida e não gera texto.
 
 ## 2. Laudo inicial
@@ -112,6 +112,7 @@ Em todo tipo de campo, `opcoes` é uma lista, e cada opção tem o seu `identifi
 - Cada exemplo de `exemplos/entrada_motor.json`, aplicado isoladamente sobre o template real (`backend/src/Laudaki.Api/Laudos/Templates/abdome_total.json`, o que é carregado no banco), deve ser aceito pelo motor sem erro.
 - Essa verificação é um teste automatizado. Qualquer mudança de identificador ou de placeholder no template que quebre os exemplos deve falhar o teste antes de o template ser atualizado em definitivo.
 - Um teste automatizado verifica que, no template real, nenhum campo ou campo filho repete o identificador de uma opção.
+- Um teste automatizado verifica que, no template real, não falta nenhum `nome` de exibição exigido na seção 1.
 
 ## 11. Em aberto
 

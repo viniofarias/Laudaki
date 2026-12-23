@@ -99,6 +99,11 @@ O TypeScript também deverá contribuir para:
 - Estruturar os componentes e objetos envolvidos no motor de composição dos laudos.
 - Facilitar a aplicação de padrões de projeto no mecanismo que relaciona os parâmetros do formulário aos textos predefinidos dos templates.
 
+**Editor do laudo:** Quill (pacote `quill`, sem wrapper de React).
+
+- Fica no lado direito da Tela 3. O texto do laudo é exibido, formatado e editado nele.
+- Uma alteração no formulário substitui no editor só o parágrafo da Análise e as linhas da Opinião da estrutura editada. Edições manuais nos demais trechos permanecem; as feitas nos trechos substituídos se perdem.
+
 ### 4.2. Backend
 
 **Tecnologia:** API em .NET, utilizando C#.
@@ -186,6 +191,14 @@ O projeto deverá possuir dois ambientes distintos:
 
 - **Testes:** destinado à execução e validação das alterações.
 - **Produção:** destinado à utilização efetiva do sistema.
+
+### 4.10. Segurança do texto do laudo
+
+- **XSS:** o que vem do template, do formulário ou do editor é tratado como dado. O texto é inserido no editor como texto, nunca como HTML.
+- O editor aceita somente os formatos de texto necessários. Imagem, vídeo, fórmula e link ficam desabilitados.
+- O código da aplicação não exporta HTML do editor (`getSemanticHTML`), e os formatos de fórmula e vídeo nunca são registrados: a versão 2.0.3 tem neles uma falha de XSS sem correção (CVE-2025-15056). O copiar e o recortar padrão do Quill são mantidos.
+- **SQL Injection:** o banco é acessado só pelo EF Core, com consultas parametrizadas. Nenhum SQL é montado por concatenação.
+- O backend valida o que recebe e não confia em restrições feitas no frontend.
 
 ## 5. Diretrizes para o desenvolvimento assistido por IA
 

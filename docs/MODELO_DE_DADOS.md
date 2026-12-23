@@ -72,7 +72,7 @@ Um registro por tipo de exame.
 - O JSON é a fonte da verdade. A coluna `identificador` é cópia derivada dele, definida na carga.
 - A carga é repetível: rodar de novo atualiza o registro existente, localizado pelo `identificador`, e aumenta a `versao` quando o template mudou. Qualquer mudança no JSON, inclusive de texto, aumenta a versão e torna desatualizados os laudos feitos com a anterior.
 - A lista de exames da Tela 2 (identificador, nome, descrição e estruturas) é lida dos templates salvos.
-- O template passa a ter `nome` e `descricao` na raiz e `nome` em cada estrutura anatômica. O motor os ignora.
+- O template tem `nome` e `descricao` na raiz e `nome` nas estruturas anatômicas, nos campos, nos campos filhos e nas opções de seleção única (exceto as de caixa de seleção). O motor os ignora.
 - Estrutura anatômica sem campos é válida e não gera texto.
 
 ### 3.3. Usuários
@@ -96,4 +96,4 @@ Um registro por tipo de exame.
 
 ## 4. Em aberto
 
-Nenhum ponto no momento.
+- Formato em que `analise` e `opiniao` guardam a formatação feita no editor de texto. Decidir na tarefa de salvar o laudo.
