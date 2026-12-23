@@ -111,7 +111,7 @@ O TypeScript também deverá contribuir para:
 **Editor do laudo:** Quill (pacote `quill`, sem wrapper de React).
 
 - Fica no lado direito da Tela 3. O texto do laudo é exibido, formatado e editado nele.
-- Uma alteração no formulário substitui no editor só o parágrafo da Análise e as linhas da Opinião da estrutura editada. Edições manuais nos demais trechos permanecem; as feitas nos trechos substituídos se perdem.
+- Uma alteração no formulário substitui no editor só os parágrafos da Análise e da Opinião da estrutura editada. Edições manuais nos demais trechos permanecem; as feitas nos trechos substituídos se perdem.
 - Ctrl+Z desfaz só o que foi digitado no editor, não o que veio do formulário.
 - Se o formulário substitui um trecho editado à mão, ou se o usuário apagou por inteiro o trecho de outra estrutura, o histórico do Ctrl+Z é limpo. Sem isso, o texto antigo voltaria no lugar errado.
 - Trocar a opção de um campo descarta os placeholders e os campos filhos da opção anterior. Ao voltar a ela, tudo começa no padrão.

@@ -359,12 +359,31 @@ describe("ordem de montagem (seção 7)", () => {
     expect(paragrafos(criarLaudo(template)).every((p) => p.trim() !== "")).toBe(true);
   });
 
-  it("a Opinião segue a ordem do template, uma por linha", () => {
+  it("a Opinião segue a ordem do template, uma estrutura por linha", () => {
     const laudo = aplicar(pancreas("heterogeneo"), veiaPortaAumentada, esteatoseGrauI);
     expect(gerarTextos(laudo).opiniao).toBe(
       [OPINIAO_ESTEATOSE_GRAU_I, OPINIAO_VEIA_PORTA_AUMENTADA, OPINIAO_PANCREAS_HETEROGENEO].join(
         "\n",
       ),
+    );
+  });
+
+  it("junta em um só parágrafo as opiniões dos campos da mesma estrutura", () => {
+    const cistos = entrada("figado", "cistos", { placeholders: [{}] });
+    const calculo = entrada("vias_biliares", "calculo_obstrutivo", {
+      opcoes: { identificador: "true" },
+    });
+    const laudo = aplicar(
+      calculo,
+      cistos,
+      viasBiliaresDilatadas(["intra-hepáticas"], "leve"),
+      esteatoseGrauI,
+    );
+    expect(gerarTextos(laudo).opiniao).toBe(
+      [
+        `${OPINIAO_ESTEATOSE_GRAU_I} Cisto hepático simples.`,
+        "Dilatação leve das vias biliares intra-hepáticas. Cálculo obstrutivo encontrado.",
+      ].join("\n"),
     );
   });
 });

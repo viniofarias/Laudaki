@@ -53,7 +53,7 @@ function escreverEstrutura(
   }
   return {
     analise: [fragmentos.join(" "), ...linhas].filter((t) => t !== "").join("\n"),
-    opiniao: opinioes.join("\n"),
+    opiniao: opinioes.join(" "),
   };
 }
 

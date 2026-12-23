@@ -103,7 +103,7 @@ Os campos de seleção única e os placeholders são descritos no template para 
 - **Achado:** começa em nova linha com a `introducao`, seguida de uma linha por objeto, na ordem recebida.
 - No template, os achados são sempre os últimos campos da estrutura anatômica. Não há fragmento comum depois de um achado.
 - Os parágrafos de estruturas anatômicas diferentes são separados por uma linha em branco. Estrutura anatômica sem texto não gera parágrafo.
-- **Opinião:** somente as opiniões não vazias, na ordem de estrutura, campo e campo filho do template, uma por linha.
+- **Opinião:** somente as opiniões não vazias, na ordem de estrutura, campo e campo filho do template. Cada estrutura tem um parágrafo, em que as opiniões dos seus campos, inclusive as dos achados, ficam na mesma linha, separadas por um espaço. Os parágrafos de estruturas diferentes são separados por uma quebra de linha, sem linha em branco.
 
 ## 8. Opinião e maiúsculas
 
