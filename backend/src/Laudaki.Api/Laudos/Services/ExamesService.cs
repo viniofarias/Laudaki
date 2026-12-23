@@ -16,6 +16,19 @@ public class ExamesService(ITiposExameRepository repositorio) : IExamesService
             .ToList();
     }
 
+    public async Task<TemplateExameDto?> BuscarTemplateAsync(string identificador)
+    {
+        var tipoExame = await repositorio.BuscarPorIdentificadorAsync(identificador);
+        if (tipoExame is null)
+        {
+            return null;
+        }
+
+        // Só pela validação: template inválido gera o mesmo erro da listagem.
+        _ = ParaExame(tipoExame);
+        return new TemplateExameDto(tipoExame.Versao, JsonNode.Parse(tipoExame.Template)!);
+    }
+
     // Lê só os campos de exibição; o resto do template é do motor, no frontend.
     // A carga já valida esses campos, mas o banco pode ter sido alterado por fora: o erro diz qual template corrigir.
     private static ExameDto ParaExame(TipoExame tipoExame)

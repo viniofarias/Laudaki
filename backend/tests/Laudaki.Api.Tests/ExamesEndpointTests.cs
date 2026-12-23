@@ -101,6 +101,74 @@ public class ExamesEndpointTests(BancoMigradoFixture banco) : IClassFixture<Banc
         Assert.Contains(logs.Erros, e => e.Message.Contains("exame_corrompido"));
     }
 
+    [Fact]
+    public async Task DevolveVersaoETemplateCompletoComListasNaOrdemGravada()
+    {
+        const string template = """
+            {
+              "identificador": "exame_a", "nome": "Exame A", "descricao": "Primeiro.",
+              "opiniao_padrao": "Sem alterações.",
+              "estruturas_anatomicas": [
+                { "identificador": "zeta", "nome": "Zeta", "campos": [
+                  { "identificador": "campo", "tipo_campo": "selecao_unica", "opcoes": [
+                    { "identificador": "normal", "constatacoes": { "analise": "Zeta normal.", "opiniao": "" } },
+                    { "identificador": "composta", "campos_filhos": [
+                      { "identificador": "filho", "tipo_campo": "selecao_unica", "opcoes": [
+                        { "identificador": "difusa", "constatacoes": { "analise": "Medindo {{medida}} cm.", "opiniao": "Difusa." } },
+                        { "identificador": "a_direita", "constatacoes": { "analise": "À direita.", "opiniao": "Direita." } }
+                      ] }
+                    ] },
+                    { "identificador": "ausente", "constatacoes": { "analise": "Zeta ausente.", "opiniao": "Ausência." } }
+                  ] }
+                ] },
+                { "identificador": "alfa", "nome": "Alfa", "campos": [] }
+              ]
+            }
+            """;
+        await using (var contexto = banco.CriarContexto())
+        {
+            var carga = new CargaTemplates(new TiposExameRepository(contexto), NullLogger<CargaTemplates>.Instance);
+            await carga.CarregarAsync(template.Replace("Primeiro.", "Descrição anterior."));
+            await carga.CarregarAsync(template);
+        }
+
+        await using var api = CriarApi();
+        var resposta = await api.CreateClient().GetAsync("/exames/exame_a");
+
+        resposta.EnsureSuccessStatusCode();
+        var esperado = new JsonObject { ["versao"] = 2, ["template"] = JsonNode.Parse(template) };
+        var obtido = JsonNode.Parse(await resposta.Content.ReadAsStringAsync());
+        Assert.True(JsonNode.DeepEquals(esperado, obtido), obtido?.ToJsonString());
+    }
+
+    [Fact]
+    public async Task ExameInexistenteDevolve404EmProblemDetails()
+    {
+        await using var api = CriarApi();
+
+        var resposta = await api.CreateClient().GetAsync("/exames/inexistente");
+
+        Assert.Equal(404, (int)resposta.StatusCode);
+        Assert.Equal("application/problem+json", resposta.Content.Headers.ContentType?.MediaType);
+        var corpo = await resposta.Content.ReadAsStringAsync();
+        Assert.Equal(404, JsonNode.Parse(corpo)?["status"]?.GetValue<int>());
+    }
+
+    [Fact]
+    public async Task BuscarTemplateArmazenadoInvalidoVira500SemDetalhesERegistradoNoLog()
+    {
+        await InserirTemplateSemNomeAsync();
+        var logs = new LogsCapturados();
+        await using var api = CriarApi(logs);
+
+        var resposta = await api.CreateClient().GetAsync("/exames/exame_corrompido");
+
+        Assert.Equal(500, (int)resposta.StatusCode);
+        Assert.Equal("application/problem+json", resposta.Content.Headers.ContentType?.MediaType);
+        Assert.DoesNotContain("exame_corrompido", await resposta.Content.ReadAsStringAsync());
+        Assert.Contains(logs.Erros, e => e.Message.Contains("exame_corrompido"));
+    }
+
     // Guarda as exceções registradas em nível de erro, para conferir que o desenvolvedor é notificado.
     private sealed class LogsCapturados : ILoggerProvider, ILogger
     {
