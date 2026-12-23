@@ -31,14 +31,29 @@ export interface EstrategiaCampo {
 
 const naoVazio = (texto: string) => texto !== "";
 
+function buscarOpcao<T extends { identificador: string }>(
+  campo: { identificador: string; opcoes: readonly T[] },
+  identificador: string,
+): T {
+  const opcao = campo.opcoes.find((o) => o.identificador === identificador);
+  if (!opcao) {
+    throw new ErroMotor(`Opção "${identificador}" não existe no campo "${campo.identificador}".`);
+  }
+  return opcao;
+}
+
 function ehCaixaDeSelecao(campo: CampoSelecaoUnica): boolean {
-  const chaves = Object.keys(campo.opcoes);
-  return chaves.length === 2 && chaves.includes("true") && chaves.includes("false");
+  const identificadores = campo.opcoes.map((o) => o.identificador);
+  return (
+    identificadores.length === 2 &&
+    identificadores.includes("true") &&
+    identificadores.includes("false")
+  );
 }
 
 function escolhaPadrao(campo: CampoSelecaoUnica): EscolhaOpcao {
-  const identificador = ehCaixaDeSelecao(campo) ? "false" : Object.keys(campo.opcoes)[0];
-  const opcao = campo.opcoes[identificador];
+  const opcao = ehCaixaDeSelecao(campo) ? buscarOpcao(campo, "false") : campo.opcoes[0];
+  const { identificador } = opcao;
   if ("constatacoes" in opcao) return { identificador };
   return {
     identificador,
@@ -51,12 +66,7 @@ function escolhaPadrao(campo: CampoSelecaoUnica): EscolhaOpcao {
 
 // Constatações aplicadas pela escolha, na ordem do template. Lança se a escolha não casa com o template.
 function constatacoesAplicadas(campo: CampoSelecaoUnica, escolha: EscolhaOpcao): Constatacoes[] {
-  if (!Object.hasOwn(campo.opcoes, escolha.identificador)) {
-    throw new ErroMotor(
-      `Opção "${escolha.identificador}" não existe no campo "${campo.identificador}".`,
-    );
-  }
-  const opcao = campo.opcoes[escolha.identificador];
+  const opcao = buscarOpcao(campo, escolha.identificador);
   const recebidos = escolha.campos_filhos ?? [];
   const filhos = "campos_filhos" in opcao ? opcao.campos_filhos : [];
 
@@ -126,7 +136,7 @@ export function selecaoUnica(campo: CampoSelecaoUnica): EstrategiaCampo {
 
 export function achado(campo: CampoAchado): EstrategiaCampo {
   const opcaoAplicada = (quantidade: number) =>
-    quantidade > 1 ? campo.opcoes.multiplos : campo.opcoes.unico;
+    buscarOpcao(campo, quantidade > 1 ? "multiplos" : "unico");
 
   return {
     estadoPadrao: () => ({ placeholders: [] }),

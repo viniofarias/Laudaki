@@ -119,15 +119,20 @@ const templateMinimo: Template = {
         {
           identificador: "aspecto",
           tipo_campo: "selecao_unica",
-          opcoes: { normal: { constatacoes: { analise: "Órgão normal.", opiniao: "" } } },
+          opcoes: [
+            { identificador: "normal", constatacoes: { analise: "Órgão normal.", opiniao: "" } },
+          ],
         },
         {
           identificador: "achado_extra",
           tipo_campo: "selecao_unica",
-          opcoes: {
-            true: { constatacoes: { analise: "Achado extra presente.", opiniao: "Achado extra." } },
-            false: { constatacoes: { analise: "", opiniao: "" } },
-          },
+          opcoes: [
+            {
+              identificador: "true",
+              constatacoes: { analise: "Achado extra presente.", opiniao: "Achado extra." },
+            },
+            { identificador: "false", constatacoes: { analise: "", opiniao: "" } },
+          ],
         },
       ],
     },

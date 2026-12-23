@@ -6,10 +6,12 @@ export interface Constatacoes {
 }
 
 export interface OpcaoFolha {
+  identificador: string;
   constatacoes: Constatacoes;
 }
 
 export interface OpcaoComposta {
+  identificador: string;
   campos_filhos: CampoSelecaoUnica[];
 }
 
@@ -18,17 +20,15 @@ export type Opcao = OpcaoFolha | OpcaoComposta;
 export interface CampoSelecaoUnica {
   identificador: string;
   tipo_campo: "selecao_unica";
-  opcoes: Record<string, Opcao>;
+  opcoes: Opcao[];
 }
 
 export interface CampoAchado {
   identificador: string;
   tipo_campo: "achado";
   introducao: string;
-  opcoes: {
-    unico: OpcaoFolha;
-    multiplos: OpcaoFolha;
-  };
+  // `unico` e `multiplos`.
+  opcoes: OpcaoFolha[];
 }
 
 export type Campo = CampoSelecaoUnica | CampoAchado;

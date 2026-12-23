@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using Laudaki.Api.Laudos.Repositories;
 using Laudaki.Api.Laudos.Services;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -18,6 +19,43 @@ public class CargaTemplatesTests(BancoMigradoFixture banco) : IClassFixture<Banc
         }
         """;
 
+    // Como chaves de objeto, o jsonb reordenaria estas opções: "cisto" antes de "normal" e "true" antes de "false".
+    private const string TemplateComOpcoes = """
+        {
+          "identificador": "exame_opcoes",
+          "nome": "Exame com Opções",
+          "descricao": "Descrição de teste.",
+          "estruturas_anatomicas": [
+            {
+              "identificador": "orgao_a",
+              "nome": "Órgão A",
+              "campos": [
+                {
+                  "identificador": "aspecto",
+                  "tipo_campo": "selecao_unica",
+                  "opcoes": [
+                    { "identificador": "normal", "constatacoes": { "analise": "Normal.", "opiniao": "" } },
+                    {
+                      "identificador": "cisto",
+                      "campos_filhos": [
+                        {
+                          "identificador": "septado",
+                          "tipo_campo": "selecao_unica",
+                          "opcoes": [
+                            { "identificador": "false", "constatacoes": { "analise": "", "opiniao": "" } },
+                            { "identificador": "true", "constatacoes": { "analise": "Septado.", "opiniao": "" } }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+        """;
+
     // O banco é compartilhado entre os testes da classe: cada um parte da tabela vazia.
     public Task InitializeAsync() => banco.ExecutarAsync("TRUNCATE tipos_exame RESTART IDENTITY CASCADE");
 
@@ -31,6 +69,21 @@ public class CargaTemplatesTests(BancoMigradoFixture banco) : IClassFixture<Banc
 
     private Task<List<string[]>> RegistrosAsync() => banco.ConsultarAsync(
         "SELECT identificador, versao, atualizado_em::text, template->'estruturas_anatomicas'->0->>'nome' FROM tipos_exame");
+
+    // Lê em outro contexto, para que o template venha do banco e não da memória do EF.
+    private async Task<(int Versao, JsonArray Opcoes)> LerOpcoesAsync()
+    {
+        await using var contexto = banco.CriarContexto();
+        var tipoExame = await new TiposExameRepository(contexto).BuscarPorIdentificadorAsync("exame_opcoes");
+        Assert.NotNull(tipoExame);
+        return (tipoExame.Versao, OpcoesDoCampo(JsonNode.Parse(tipoExame.Template)!));
+    }
+
+    private static JsonArray OpcoesDoCampo(JsonNode template) =>
+        template["estruturas_anatomicas"]![0]!["campos"]![0]!["opcoes"]!.AsArray();
+
+    private static string[] Identificadores(JsonArray opcoes) =>
+        [.. opcoes.Select(o => o!["identificador"]!.GetValue<string>())];
 
     [Fact]
     public async Task PrimeiraCargaCriaComVersao1()
@@ -67,6 +120,34 @@ public class CargaTemplatesTests(BancoMigradoFixture banco) : IClassFixture<Banc
         Assert.Equal("2", depois[1]);
         Assert.Equal("Órgão A alterado", depois[3]);
         Assert.NotEqual(antes[2], depois[2]);
+    }
+
+    [Fact]
+    public async Task OrdemDasOpcoesSeMantemDepoisDeGravarELer()
+    {
+        await CarregarAsync(TemplateComOpcoes);
+
+        var (_, opcoes) = await LerOpcoesAsync();
+        Assert.Equal(["normal", "cisto"], Identificadores(opcoes));
+        var opcoesDoFilho = opcoes[1]!["campos_filhos"]![0]!["opcoes"]!.AsArray();
+        Assert.Equal(["false", "true"], Identificadores(opcoesDoFilho));
+    }
+
+    [Fact]
+    public async Task ReordenarOpcoesAumentaVersao()
+    {
+        await CarregarAsync(TemplateComOpcoes);
+
+        var reordenado = JsonNode.Parse(TemplateComOpcoes)!;
+        var opcoes = OpcoesDoCampo(reordenado);
+        var primeira = opcoes[0];
+        opcoes.RemoveAt(0);
+        opcoes.Add(primeira);
+        await CarregarAsync(reordenado.ToJsonString());
+
+        var (versao, gravadas) = await LerOpcoesAsync();
+        Assert.Equal(2, versao);
+        Assert.Equal(["cisto", "normal"], Identificadores(gravadas));
     }
 
     [Theory]

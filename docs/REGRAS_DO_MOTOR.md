@@ -45,6 +45,8 @@ Cada chamada descreve o campo inteiro: opção, campos filhos e placeholders. O 
 
 ## 5. Tipos de campo
 
+Em todo tipo de campo, `opcoes` é uma lista, e cada opção tem o seu `identificador`. A ordem da lista é a ordem das opções. Os identificadores não se repetem dentro do mesmo campo.
+
 ### 5.1. Seleção única
 
 - Exatamente uma opção está aplicada por vez. Trocar a opção substitui o texto do campo.
@@ -57,7 +59,7 @@ Cada chamada descreve o campo inteiro: opção, campos filhos e placeholders. O 
 ### 5.2. Caixa de seleção (verdadeiro ou falso)
 
 - Campos com opções `true` e `false` aparecem no formulário como caixa de seleção.
-- Desmarcar aplica a opção `false`, cuja análise e opinião são vazias, e o texto do campo some.
+- Desmarcar aplica os textos da opção `false`. Quando são vazios, o texto do campo some.
 - Todo campo desse tipo deve ter as duas opções no template.
 
 ### 5.3. Achado
@@ -109,6 +111,7 @@ Cada chamada descreve o campo inteiro: opção, campos filhos e placeholders. O 
 
 - Cada exemplo de `exemplos/entrada_motor.json`, aplicado isoladamente sobre o template real (`backend/src/Laudaki.Api/Laudos/Templates/abdome_total.json`, o que é carregado no banco), deve ser aceito pelo motor sem erro.
 - Essa verificação é um teste automatizado. Qualquer mudança de identificador ou de placeholder no template que quebre os exemplos deve falhar o teste antes de o template ser atualizado em definitivo.
+- Um teste automatizado verifica que, no template real, nenhum campo ou campo filho repete o identificador de uma opção.
 
 ## 11. Em aberto
 

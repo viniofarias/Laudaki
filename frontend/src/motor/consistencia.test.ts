@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { carregarEntradasDeExemplo, carregarTemplateReal } from "./dadosDeTeste";
 import { aplicarEntrada, criarLaudo } from "./motor";
+import type { Campo } from "./tipos";
 
 // Seção 10: cada exemplo, isoladamente, sobre o template carregado no banco.
 describe("consistência entre template do backend e entrada_motor.json", () => {
@@ -13,5 +14,27 @@ describe("consistência entre template do backend e entrada_motor.json", () => {
 
   it.each(entradas)("aceita $estrutura_anatomica / $campo", (entrada) => {
     expect(() => aplicarEntrada(criarLaudo(template), entrada)).not.toThrow();
+  });
+});
+
+// Caminho de cada opção cujo identificador já apareceu no mesmo campo, incluindo os campos filhos.
+function opcoesRepetidas(campo: Campo, caminhoPai: string): string[] {
+  const caminho = `${caminhoPai}/${campo.identificador}`;
+  const vistos = new Set<string>();
+  return campo.opcoes.flatMap((opcao) => {
+    const caminhoOpcao = `${caminho}/${opcao.identificador}`;
+    const repetida = vistos.has(opcao.identificador) ? [caminhoOpcao] : [];
+    vistos.add(opcao.identificador);
+    const filhos = "campos_filhos" in opcao ? opcao.campos_filhos : [];
+    return [...repetida, ...filhos.flatMap((filho) => opcoesRepetidas(filho, caminhoOpcao))];
+  });
+}
+
+describe("identificadores das opções no template do backend", () => {
+  it("nenhum campo ou campo filho repete o identificador de uma opção", () => {
+    const repetidas = carregarTemplateReal().estruturas_anatomicas.flatMap((estrutura) =>
+      estrutura.campos.flatMap((campo) => opcoesRepetidas(campo, estrutura.identificador)),
+    );
+    expect(repetidas).toEqual([]);
   });
 });
