@@ -7,11 +7,14 @@ export interface Constatacoes {
 
 export interface OpcaoFolha {
   identificador: string;
+  // Ausente nas opções de caixa de seleção e de achado.
+  nome?: string;
   constatacoes: Constatacoes;
 }
 
 export interface OpcaoComposta {
   identificador: string;
+  nome: string;
   campos_filhos: CampoSelecaoUnica[];
 }
 
@@ -19,12 +22,14 @@ export type Opcao = OpcaoFolha | OpcaoComposta;
 
 export interface CampoSelecaoUnica {
   identificador: string;
+  nome: string;
   tipo_campo: "selecao_unica";
   opcoes: Opcao[];
 }
 
 export interface CampoAchado {
   identificador: string;
+  nome: string;
   tipo_campo: "achado";
   introducao: string;
   // `unico` e `multiplos`.

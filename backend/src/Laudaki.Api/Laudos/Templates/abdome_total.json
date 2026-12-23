@@ -10,10 +10,12 @@
       "campos": [
         {
           "identificador": "parenquima_hepatico",
+          "nome": "Parênquima hepático",
           "tipo_campo": "selecao_unica",
           "opcoes": [
             {
               "identificador": "normal",
+              "nome": "Normal",
               "constatacoes": {
                 "analise": "Fígado com forma, dimensões e contornos preservados. Parênquima hepático com ecotextura homogênea.",
                 "opiniao": ""
@@ -21,13 +23,16 @@
             },
             {
               "identificador": "hepatomegalia",
+              "nome": "Hepatomegalia",
               "campos_filhos": [
                 {
                   "identificador": "dimensoes_hepatomegalia",
+                  "nome": "Padrão do aumento",
                   "tipo_campo": "selecao_unica",
                   "opcoes": [
                     {
                       "identificador": "custa_lobo_direito",
+                      "nome": "À custa do lobo direito",
                       "constatacoes": {
                         "analise": "Fígado de contornos preservados e dimensões aumentadas à custa do lobo direito. Parênquima hepático com ecotextura homogênea.",
                         "opiniao": "Hepatomegalia à custa do lobo direito."
@@ -35,6 +40,7 @@
                     },
                     {
                       "identificador": "custa_lobo_esquerdo",
+                      "nome": "À custa do lobo esquerdo",
                       "constatacoes": {
                         "analise": "Fígado de contornos preservados e dimensões aumentadas à custa do lobo esquerdo. Parênquima hepático com ecotextura homogênea.",
                         "opiniao": "Hepatomegalia à custa do lobo esquerdo."
@@ -42,6 +48,7 @@
                     },
                     {
                       "identificador": "difusa",
+                      "nome": "Difuso",
                       "constatacoes": {
                         "analise": "Fígado de contornos preservados e dimensões difusamente aumentadas. Parênquima hepático com ecotextura homogênea.",
                         "opiniao": "Hepatomegalia difusa."
@@ -53,9 +60,11 @@
             },
             {
               "identificador": "esteatose",
+              "nome": "Esteatose",
               "campos_filhos": [
                 {
                   "identificador": "dimensoes_aumentadas_esteatose",
+                  "nome": "Dimensões aumentadas",
                   "tipo_campo": "selecao_unica",
                   "opcoes": [
                     {
@@ -76,10 +85,12 @@
                 },
                 {
                   "identificador": "graduacao_esteatose",
+                  "nome": "Graduação",
                   "tipo_campo": "selecao_unica",
                   "opcoes": [
                     {
                       "identificador": "nao_graduar",
+                      "nome": "Não graduar",
                       "constatacoes": {
                         "analise": "Aumento difuso da ecogenicidade hepática, que atenua o feixe acústico posterior, e diminui a sensibilidade para detecção de eventuais lesões focais.",
                         "opiniao": "Aumento difuso da ecogenicidade hepática, mais comumente relacionado a esteatose."
@@ -87,6 +98,7 @@
                     },
                     {
                       "identificador": "grau_i",
+                      "nome": "Grau I (Leve)",
                       "constatacoes": {
                         "analise": "Leve aumento difuso da ecogenicidade hepática.",
                         "opiniao": "Discreto aumento difuso da ecogenicidade hepática, podendo corresponder a esteatose de classificação ecográfica leve (grau I)."
@@ -94,6 +106,7 @@
                     },
                     {
                       "identificador": "grau_ii",
+                      "nome": "Grau II (Moderado)",
                       "constatacoes": {
                         "analise": "Aumento difuso da ecogenicidade hepática, que atenua o feixe acústico posterior, e diminui a sensibilidade para detecção de eventuais lesões focais.",
                         "opiniao": "Aumento difuso da ecogenicidade hepática, comumente relacionado a esteatose de classificação ecográfica moderada (grau II)."
@@ -101,6 +114,7 @@
                     },
                     {
                       "identificador": "grau_iii",
+                      "nome": "Grau III (Acentuado)",
                       "constatacoes": {
                         "analise": "Aumento difuso da ecogenicidade hepática, que atenua o feixe acústico posterior, diminuindo a sensibilidade para detecção de eventuais lesões focais, e prejudicando a adequada avaliação dos vasos hepáticos.",
                         "opiniao": "Aumento difuso da ecogenicidade hepática, comumente relacionado a esteatose de classificação ecográfica acentuada (grau III)."
@@ -112,6 +126,7 @@
             },
             {
               "identificador": "hepatopatia",
+              "nome": "Hepatopatia",
               "constatacoes": {
                 "analise": "Fígado com forma, dimensões e contornos preservados. Parênquima hepático com ecotextura difusamente heterogênea.",
                 "opiniao": "Sinais de hepatopatia parenquimatosa."
@@ -119,6 +134,7 @@
             },
             {
               "identificador": "cirrose",
+              "nome": "Cirrose",
               "constatacoes": {
                 "analise": "Fígado com dimensões reduzidas, de bordos rombos, contornos irregulares e serrilhados. Parênquima hepático com ecotextura difusamente heterogênea.",
                 "opiniao": "Sinais de hepatopatia parenquimatosa crônica."
@@ -128,6 +144,7 @@
         },
         {
           "identificador": "hemangiomas",
+          "nome": "Hemangiomas",
           "tipo_campo": "achado",
           "introducao": "Hemangiomas:",
           "opcoes": [
@@ -149,6 +166,7 @@
         },
         {
           "identificador": "nodulos",
+          "nome": "Nódulos",
           "tipo_campo": "achado",
           "introducao": "Nódulos:",
           "opcoes": [
@@ -170,6 +188,7 @@
         },
         {
           "identificador": "cistos",
+          "nome": "Cistos",
           "tipo_campo": "achado",
           "introducao": "Cistos:",
           "opcoes": [
@@ -191,6 +210,7 @@
         },
         {
           "identificador": "calcificacoes",
+          "nome": "Calcificações",
           "tipo_campo": "achado",
           "introducao": "Calcificações:",
           "opcoes": [
@@ -212,6 +232,7 @@
         },
         {
           "identificador": "colecoes",
+          "nome": "Coleções",
           "tipo_campo": "achado",
           "introducao": "Coleções:",
           "opcoes": [
@@ -239,10 +260,12 @@
       "campos": [
         {
           "identificador": "condicoes",
+          "nome": "Calibre",
           "tipo_campo": "selecao_unica",
           "opcoes": [
             {
               "identificador": "normal",
+              "nome": "Normal",
               "constatacoes": {
                 "analise": "Veia porta pérvia, de calibre preservado.",
                 "opiniao": ""
@@ -250,6 +273,7 @@
             },
             {
               "identificador": "aumentada",
+              "nome": "Aumentado",
               "constatacoes": {
                 "analise": "Veia porta pérvia, de calibre aumentado, medindo {dimensao} cm.",
                 "opiniao": "Veia porta pérvia e de calibre aumentado."
@@ -265,10 +289,12 @@
       "campos": [
         {
           "identificador": "condicoes",
+          "nome": "Calibre",
           "tipo_campo": "selecao_unica",
           "opcoes": [
             {
               "identificador": "normal",
+              "nome": "Normal",
               "constatacoes": {
                 "analise": "Vias biliares intra e extra-hepáticas sem sinais de dilatação.",
                 "opiniao": ""
@@ -276,6 +302,7 @@
             },
             {
               "identificador": "dilatado",
+              "nome": "Dilatado",
               "constatacoes": {
                 "analise": "Dilatação {graduacao} das vias biliares {tipo}.",
                 "opiniao": "Dilatação {graduacao} das vias biliares {tipo}."
@@ -285,6 +312,7 @@
         },
         {
           "identificador": "calculo_obstrutivo",
+          "nome": "Cálculo obstrutivo",
           "tipo_campo": "selecao_unica",
           "opcoes": [
             {
@@ -305,6 +333,7 @@
         },
         {
           "identificador": "coledoco",
+          "nome": "Medida do colédoco",
           "tipo_campo": "selecao_unica",
           "opcoes": [
             {
@@ -336,10 +365,12 @@
       "campos": [
         {
           "identificador": "morfologia_ecotextura",
+          "nome": "Morfologia e ecotextura",
           "tipo_campo": "selecao_unica",
           "opcoes": [
             {
               "identificador": "normal",
+              "nome": "Normal",
               "constatacoes": {
                 "analise": "Pâncreas com morfologia e ecotextura normais.",
                 "opiniao": ""
@@ -347,6 +378,7 @@
             },
             {
               "identificador": "heterogeneo",
+              "nome": "Heterogêneo",
               "constatacoes": {
                 "analise": "Pâncreas com morfologia normal e ecotextura difusamente heterogênea.",
                 "opiniao": "Alteração da ecotextura pancreática."
@@ -354,6 +386,7 @@
             },
             {
               "identificador": "lipossubstituido",
+              "nome": "Lipossubstituído",
               "constatacoes": {
                 "analise": "Pâncreas com morfologia normal, apresentando-se difusamente lipossubstituído.",
                 "opiniao": "Pâncreas lipossubstituído."
@@ -361,6 +394,7 @@
             },
             {
               "identificador": "nao_caracterizado",
+              "nome": "Não caracterizado",
               "constatacoes": {
                 "analise": "Pâncreas não caracterizado pela intensa interposição gasosa de alças intestinais.",
                 "opiniao": "Intensa interposição gasosa."
@@ -370,6 +404,7 @@
         },
         {
           "identificador": "visualizacao",
+          "nome": "Parcialmente caracterizado",
           "tipo_campo": "selecao_unica",
           "opcoes": [
             {
@@ -390,6 +425,7 @@
         },
         {
           "identificador": "duto_pancreatico",
+          "nome": "Dilatação do ducto pancreático",
           "tipo_campo": "selecao_unica",
           "opcoes": [
             {

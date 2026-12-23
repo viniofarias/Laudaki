@@ -42,7 +42,7 @@ function buscarOpcao<T extends { identificador: string }>(
   return opcao;
 }
 
-function ehCaixaDeSelecao(campo: CampoSelecaoUnica): boolean {
+export function ehCaixaDeSelecao(campo: CampoSelecaoUnica): boolean {
   const identificadores = campo.opcoes.map((o) => o.identificador);
   return (
     identificadores.length === 2 &&

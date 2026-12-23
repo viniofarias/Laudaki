@@ -12,6 +12,7 @@ function estrutura(identificador: string, analise: string, opiniao = ""): Estrut
     campos: [
       {
         identificador: "condicoes",
+        nome: "Condições",
         tipo_campo: "selecao_unica",
         opcoes: [
           { identificador: "normal", constatacoes: { analise, opiniao: "" } },

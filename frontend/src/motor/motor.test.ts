@@ -118,6 +118,7 @@ const templateMinimo: Template = {
       campos: [
         {
           identificador: "aspecto",
+          nome: "Aspecto",
           tipo_campo: "selecao_unica",
           opcoes: [
             { identificador: "normal", constatacoes: { analise: "Órgão normal.", opiniao: "" } },
@@ -125,6 +126,7 @@ const templateMinimo: Template = {
         },
         {
           identificador: "achado_extra",
+          nome: "Achado extra",
           tipo_campo: "selecao_unica",
           opcoes: [
             {
