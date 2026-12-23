@@ -1,3 +1,5 @@
+import type { Template } from "../../motor/tipos";
+
 export type EstruturaAnatomica = {
   identificador: string;
   nome: string;
@@ -22,6 +24,35 @@ export async function listarExames(): Promise<Exame[] | null> {
     return exames;
   } catch (erro) {
     console.error("Falha ao consultar GET /exames", erro);
+    return null;
+  }
+}
+
+// Resposta de GET /exames/{identificador}.
+export type TemplateExame = {
+  versao: number;
+  template: Template;
+};
+
+const FORMATO_IDENTIFICADOR = /^[a-z0-9_]+$/;
+
+export async function buscarTemplate(
+  identificador: string,
+): Promise<TemplateExame | "inexistente" | null> {
+  // O valor vem da URL. Só codificá-lo não basta: ".." passaria e mudaria o caminho da chamada.
+  if (!FORMATO_IDENTIFICADOR.test(identificador)) return "inexistente";
+
+  try {
+    const resposta = await fetch(`${process.env.API_URL}/exames/${identificador}`);
+    if (resposta.status === 404) return "inexistente";
+    if (!resposta.ok) {
+      console.error(`GET /exames/${identificador} respondeu com status ${resposta.status}`);
+      return null;
+    }
+    const exame: TemplateExame = await resposta.json();
+    return exame;
+  } catch (erro) {
+    console.error(`Falha ao consultar GET /exames/${identificador}`, erro);
     return null;
   }
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useId, useState, type KeyboardEvent } from "react";
 import { dividirEstruturas, filtrarExames, type EstruturaAnatomica, type Exame } from "./exames";
 import estilos from "./exames.module.css";
@@ -10,7 +11,6 @@ const ESTRUTURAS_NO_CARD = 5;
 
 export function SelecaoExame({ exames }: { exames: Exame[] }) {
   const [busca, setBusca] = useState("");
-  const [identificadorSelecionado, setIdentificadorSelecionado] = useState<string | null>(null);
 
   const visiveis = filtrarExames(exames, busca);
 
@@ -36,11 +36,7 @@ export function SelecaoExame({ exames }: { exames: Exame[] }) {
         <ul className="row g-4 row-cols-1 row-cols-md-2 row-cols-lg-3 list-unstyled mb-0">
           {visiveis.map((exame) => (
             <li key={exame.identificador} className="col">
-              <CartaoExame
-                exame={exame}
-                selecionado={exame.identificador === identificadorSelecionado}
-                onSelecionar={setIdentificadorSelecionado}
-              />
+              <CartaoExame exame={exame} />
             </li>
           ))}
         </ul>
@@ -51,29 +47,16 @@ export function SelecaoExame({ exames }: { exames: Exame[] }) {
   );
 }
 
-function CartaoExame({
-  exame,
-  selecionado,
-  onSelecionar,
-}: {
-  exame: Exame;
-  selecionado: boolean;
-  onSelecionar: (identificador: string) => void;
-}) {
+function CartaoExame({ exame }: { exame: Exame }) {
   const { visiveis, ocultas } = dividirEstruturas(exame.estruturas, ESTRUTURAS_NO_CARD);
 
-  // O botão de seleção cobre o card inteiro (via ::after); o "ver mais" fica acima dele,
-  // pois um botão não pode conter outro.
+  // O link cobre o card inteiro (via ::after); o "ver mais" fica acima dele,
+  // pois um link não pode conter um botão.
   return (
-    <div className={`${estilos.cartao} ${selecionado ? estilos.cartaoSelecionado : ""}`}>
-      <button
-        type="button"
-        className={estilos.botaoSelecao}
-        aria-pressed={selecionado}
-        onClick={() => onSelecionar(exame.identificador)}
-      >
+    <div className={estilos.cartao}>
+      <Link href={`/exames/${exame.identificador}`} className={estilos.linkExame}>
         {exame.nome}
-      </button>
+      </Link>
       <p className={estilos.descricaoExame} title={exame.descricao}>
         {exame.descricao}
       </p>

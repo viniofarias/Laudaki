@@ -1,0 +1,255 @@
+/* Cores do design (Figma "laudaki-workspace") que não existem em globals.css. */
+.pagina {
+  --cor-documento: #1e293b;
+  --cor-ativo: #0f766e;
+  --fundo-ativo: #ecfdf5;
+
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--laudaki-claro);
+}
+
+.aviso {
+  margin: 0;
+  padding: 32px 24px;
+  color: var(--laudaki-texto-suave);
+  font-size: 15px;
+}
+
+/* Até 1200px os painéis ficam empilhados; a partir daí, lado a lado, como no design. */
+.areaDeTrabalho {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.painelParametros {
+  border-bottom: 1px solid var(--laudaki-borda);
+  background: #fff;
+}
+
+.estruturas {
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--laudaki-borda);
+}
+
+.itemEstrutura {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  text-align: left;
+}
+
+.itemEstrutura:hover {
+  background: var(--laudaki-claro);
+}
+
+.itemEstrutura[aria-current="true"] {
+  background: var(--fundo-ativo);
+  color: var(--cor-ativo);
+  font-weight: 700;
+}
+
+.itemEstrutura[aria-current="true"]::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--laudaki-primaria);
+}
+
+.itemEstrutura:focus-visible,
+.botaoBarra:focus-visible,
+.seletorEstilo:focus-visible {
+  outline: 2px solid var(--laudaki-primaria);
+  outline-offset: -2px;
+}
+
+.parametros {
+  padding: 24px;
+}
+
+.tituloParametros {
+  margin: 0;
+  color: var(--cor-documento);
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.painelLaudo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  padding: 16px;
+}
+
+/* Barra de formatação */
+.barra {
+  position: sticky;
+  z-index: 1;
+  top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  width: 100%;
+  max-width: 720px;
+  padding: 6px 8px;
+  border: 1px solid var(--laudaki-borda);
+  border-radius: 6px;
+  background: #fff;
+}
+
+.seletorEstilo {
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--laudaki-borda);
+  border-radius: 6px;
+  background: var(--laudaki-claro);
+  color: var(--cor-documento);
+  font-size: 13px;
+}
+
+.grupoBarra {
+  display: flex;
+  gap: 2px;
+  padding-left: 8px;
+  border-left: 1px solid var(--laudaki-borda);
+}
+
+.botaoBarra {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: #475569;
+  font-size: 14px;
+}
+
+.botaoBarra:hover {
+  background: var(--laudaki-claro);
+}
+
+.botaoBarra[aria-pressed="true"] {
+  background: var(--fundo-ativo);
+  color: var(--cor-ativo);
+}
+
+.botaoBarra:disabled {
+  opacity: 0.5;
+}
+
+/* Folha do laudo. Os elementos internos são criados pelo Quill, daí o :global. */
+.folha {
+  width: 100%;
+  max-width: 720px;
+  border: 1px solid var(--laudaki-borda);
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.03);
+}
+
+.folha :global(.ql-editor) {
+  min-height: 480px;
+  padding: 24px;
+  color: var(--cor-documento);
+  font-family: var(--font-lora), Georgia, serif;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.folha :global(.ql-editor) :is(p, ol) {
+  margin-bottom: 12px;
+}
+
+.folha :global(.ql-editor) p[data-trecho^="opiniao"] {
+  margin-bottom: 4px;
+}
+
+.folha :global(.ql-editor) :is(h1, h2, h3) {
+  margin-bottom: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.folha :global(.ql-editor) h1 {
+  font-size: 20px;
+}
+
+.folha :global(.ql-editor) h2 {
+  font-size: 14px;
+}
+
+.folha :global(.ql-editor) h3 {
+  font-size: 13px;
+}
+
+.folha :global(.ql-editor) * + h2 {
+  margin-top: 32px;
+}
+
+/* Título do exame: as maiúsculas são só visuais, o texto mantém a grafia do template. */
+.folha :global(.ql-editor) > h1:first-child {
+  padding-bottom: 16px;
+  border-bottom: 2px solid var(--cor-documento);
+  text-transform: uppercase;
+}
+
+@media (min-width: 768px) {
+  .painelLaudo {
+    padding: 40px;
+  }
+
+  .folha :global(.ql-editor) {
+    padding: 64px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .areaDeTrabalho {
+    flex-direction: row;
+  }
+
+  .painelParametros {
+    display: flex;
+    flex-shrink: 0;
+    width: 576px;
+    border-right: 1px solid var(--laudaki-borda);
+    border-bottom: 0;
+  }
+
+  .estruturas {
+    flex-direction: column;
+    flex-shrink: 0;
+    width: 180px;
+    padding: 16px 12px;
+    border-right: 1px solid var(--laudaki-borda);
+    border-bottom: 0;
+  }
+
+  .parametros {
+    flex: 1;
+  }
+}

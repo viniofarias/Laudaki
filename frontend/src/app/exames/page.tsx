@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { Cabecalho } from "./Cabecalho";
 import { listarExames } from "./exames";
 import { SelecaoExame } from "./SelecaoExame";
 import estilos from "./exames.module.css";
@@ -9,18 +10,10 @@ export const metadata: Metadata = {
   title: "Selecionar Exame · Laudaki",
 };
 
-const cabecalho = (
-  <header className={estilos.cabecalho}>
-    <span className={estilos.marca}>Laudaki</span>
-    <span className={estilos.divisorCabecalho} aria-hidden="true" />
-    <span className={estilos.itemCabecalho}>Início</span>
-  </header>
-);
-
 export default function ExamesPage() {
   return (
     <>
-      {cabecalho}
+      <Cabecalho item="Início" />
       <main className={`container ${estilos.conteudo}`}>
         <div className="mb-4 mb-md-5">
           <h1 className={estilos.titulo}>Selecionar Exame</h1>

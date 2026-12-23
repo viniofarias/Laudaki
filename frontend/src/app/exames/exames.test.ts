@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { dividirEstruturas, filtrarExames, listarExames, type Exame } from "./exames";
+import {
+  buscarTemplate,
+  dividirEstruturas,
+  filtrarExames,
+  listarExames,
+  type Exame,
+} from "./exames";
 
 function exame(identificador: string, nome: string): Exame {
   return { identificador, nome, descricao: "", estruturas: [] };
@@ -65,7 +71,7 @@ describe("dividirEstruturas", () => {
   });
 });
 
-describe("listarExames", () => {
+describe("consultas à API", () => {
   const fetchSimulado = vi.fn<typeof fetch>();
   const erroNoLog = vi.fn();
 
@@ -105,4 +111,41 @@ describe("listarExames", () => {
     await expect(listarExames()).resolves.toBeNull();
     expect(erroNoLog).toHaveBeenCalled();
   });
+
+  it("busca o template no caminho do exame", async () => {
+    const exame = {
+      versao: 2,
+      template: {
+        identificador: "abdome_total",
+        nome: "Abdome Total",
+        opiniao_padrao: "Normal.",
+        estruturas_anatomicas: [],
+      },
+    };
+    fetchSimulado.mockResolvedValue(new Response(JSON.stringify(exame), { status: 200 }));
+
+    await expect(buscarTemplate("abdome_total")).resolves.toEqual(exame);
+    expect(fetchSimulado).toHaveBeenCalledExactlyOnceWith("http://api.teste/exames/abdome_total");
+  });
+
+  it("distingue exame inexistente de falha da API", async () => {
+    fetchSimulado.mockResolvedValueOnce(new Response(null, { status: 404 }));
+    await expect(buscarTemplate("pelvica")).resolves.toBe("inexistente");
+    expect(erroNoLog).not.toHaveBeenCalled();
+
+    fetchSimulado.mockResolvedValueOnce(new Response(null, { status: 500 }));
+    await expect(buscarTemplate("pelvica")).resolves.toBeNull();
+
+    fetchSimulado.mockRejectedValueOnce(new TypeError("fetch failed"));
+    await expect(buscarTemplate("pelvica")).resolves.toBeNull();
+    expect(erroNoLog).toHaveBeenCalledTimes(2);
+  });
+
+  it.each(["", ".", "..", "a/b", "..%2Fhealth", "a?x=1", "a#b", "a\\b"])(
+    "não chama a API com identificador fora do formato: '%s'",
+    async (identificador) => {
+      await expect(buscarTemplate(identificador)).resolves.toBe("inexistente");
+      expect(fetchSimulado).not.toHaveBeenCalled();
+    },
+  );
 });
