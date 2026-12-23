@@ -32,7 +32,7 @@ Após o carregamento do template, o usuário utiliza um formulário para caracte
 
 - O formulário é organizado de acordo com as estruturas anatômicas avaliadas, como Fígado, Pâncreas e outras.
 - Cada campo do formulário representa um parâmetro relacionado a uma estrutura anatômica.
-- A alteração de um campo deve refletir, em tempo real, no parágrafo correspondente do laudo.
+- A alteração de um campo deve refletir, em tempo real, no parágrafo correspondente do laudo, e só nele: os parágrafos das demais estruturas anatômicas não são recalculados pelo motor nem renderizados de novo na tela.
 - O texto exibido deve ser atualizado no próprio frontend, sem a necessidade de uma chamada ao backend a cada evento de alteração.
 - A cada evento de alteração em um campo específico será feito uma chamada ao motor de processamento de texto. Esse motor receberá, na entrada, parâmetros exemplificados no arquivo: `docs/exemplos/entrada_motor.json`. Esses parâmetros serão utilizados pelo algoritmo do motor para escolher no arquivo de template o texto que representa a parametrização do usuário, além de preencheer os placeholders que o personalizam.
 

@@ -25,6 +25,7 @@ Contexto geral: `CONTEXTO.md`. Formato dos dados: `exemplos/`.
 
 - Cada alteração de campo no formulário dispara uma chamada ao motor para **editar aquele campo**.
 - O motor substitui, no parágrafo da estrutura anatômica correspondente, **somente o texto do campo alterado**. O restante do parágrafo permanece.
+- O laudo completo é montado uma única vez, no laudo inicial. Depois, cada chamada reescreve **apenas** os textos (Análise e Opinião) da estrutura anatômica da entrada. Os textos das demais estruturas não são recalculados.
 - O texto de cada campo é um fragmento do parágrafo. Os fragmentos são separados por ponto de continuação.
 - A atualização é feita no frontend, sem chamada ao backend.
 
@@ -68,6 +69,7 @@ Cada chamada descreve o campo inteiro: opção, campos filhos e placeholders. O 
   - lista vazia: o achado é removido do laudo (Análise e Opinião).
 - A Análise tem uma linha para cada objeto da lista, na ordem recebida, cada uma com os seus placeholders.
 - A Opinião aparece **uma só vez**, qualquer que seja o número de objetos.
+- A opinião do achado não tem placeholders.
 
 ## 6. Placeholders
 
@@ -84,7 +86,8 @@ Cada chamada descreve o campo inteiro: opção, campos filhos e placeholders. O 
 
 - **Análise:** as estruturas anatômicas seguem a ordem do template. Dentro de cada estrutura, os campos e os campos filhos também seguem a ordem do template. Os fragmentos ficam na mesma linha, separados por um espaço.
 - **Achado:** começa em nova linha com a `introducao`, seguida de uma linha por objeto, na ordem recebida.
-- Estrutura anatômica sem texto não gera parágrafo.
+- No template, os achados são sempre os últimos campos da estrutura anatômica. Não há fragmento comum depois de um achado.
+- Os parágrafos de estruturas anatômicas diferentes são separados por uma linha em branco. Estrutura anatômica sem texto não gera parágrafo.
 - **Opinião:** somente as opiniões não vazias, na ordem de estrutura, campo e campo filho do template, uma por linha.
 
 ## 8. Opinião e maiúsculas
@@ -98,7 +101,8 @@ Cada chamada descreve o campo inteiro: opção, campos filhos e placeholders. O 
 - O motor recusa a chamada, com um erro que nomeia o problema, quando recebe:
   - identificador inexistente no template (tipo de exame, estrutura anatômica, campo, opção ou campo filho);
   - placeholder que não existe nos textos aplicados pelo campo;
-  - opção composta sem a escolha de algum dos seus campos filhos.
+  - opção composta sem a escolha de algum dos seus campos filhos;
+  - entrada fora do formato do tipo de campo: seleção única sem opção ou com mais de um objeto de placeholders; achado com opção (ela vem da quantidade de objetos).
 - Na recusa, o laudo permanece exatamente como estava.
 
 ## 10. Consistência entre template e entrada
