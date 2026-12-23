@@ -36,6 +36,15 @@ Após o carregamento do template, o usuário utiliza um formulário para caracte
 - O texto exibido deve ser atualizado no próprio frontend, sem a necessidade de uma chamada ao backend a cada evento de alteração.
 - A cada evento de alteração em um campo específico será feito uma chamada ao motor de processamento de texto. Esse motor receberá, na entrada, parâmetros exemplificados no arquivo: `docs/exemplos/entrada_motor.json`. Esses parâmetros serão utilizados pelo algoritmo do motor para escolher no arquivo de template o texto que representa a parametrização do usuário, além de preencheer os placeholders que o personalizam.
 
+**Achados no formulário**
+
+- Cada achado tem um botão para adicionar item e outro para remover o último. Sem itens, o achado sai do laudo.
+- Cada item é um subformulário, e cada subformulário vira um objeto da lista de `placeholders` do achado.
+- Os campos do subformulário são somente os placeholders previstos no template para aquele achado.
+- O formulário é montado a partir do template, que declara o rótulo, o tipo de controle e as opções de cada campo e placeholder (`REGRAS_DO_MOTOR.md`, seção 5.4).
+- Referência do modelo de interação: `docs/referencias/subformulario-achados.png`. Os campos, os textos e as cores do print não valem; as cores são as do Laudaki.
+- O modelo de achados desenhado na Tela 3 do Figma ("1", "2 ou mais", "Múltiplos") foi abandonado.
+
 ### 2.3. Composição dos textos do laudo
 
 Os dados específicos de cada tipo de exame serão armazenados em uma base de dados no formato de documentos JSON, com uma estrutura de chave e valor.

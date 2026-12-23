@@ -73,6 +73,7 @@ Um registro por tipo de exame.
 - A carga é repetível: rodar de novo atualiza o registro existente, localizado pelo `identificador`, e aumenta a `versao` quando o template mudou. Qualquer mudança no JSON, inclusive de texto, aumenta a versão e torna desatualizados os laudos feitos com a anterior.
 - A lista de exames da Tela 2 (identificador, nome, descrição e estruturas) é lida dos templates salvos.
 - O template tem `nome` e `descricao` na raiz e `nome` nas estruturas anatômicas, nos campos, nos campos filhos e nas opções de seleção única (exceto as de caixa de seleção). O motor os ignora.
+- O template também declara o `controle` dos campos de seleção única e os `placeholders`, com rótulo, controle e opções (`REGRAS_DO_MOTOR.md`, seção 5.4).
 - Estrutura anatômica sem campos é válida e não gera texto.
 
 ### 3.3. Usuários

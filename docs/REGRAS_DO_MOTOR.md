@@ -10,6 +10,7 @@ Contexto geral: `CONTEXTO.md`. Formato dos dados: `exemplos/`.
 - Roda no frontend, como unidade isolada, sem dependência de UI nem de rede.
 - É um núcleo único: serve a qualquer template e a qualquer tipo de campo. O comportamento vem dos dados de entrada, não de código específico de um exame.
 - Os campos `nome` e `descricao` do template servem só à exibição, e o motor os ignora. Têm `nome` a raiz, as estruturas anatômicas, os campos, os campos filhos e as opções de seleção única (exceto as de caixa de seleção).
+- Os atributos `controle` e `placeholders` do template (seção 5.4) servem só ao formulário, e o motor os ignora.
 - Estrutura anatômica sem campos é válida e não gera texto.
 
 ## 2. Laudo inicial
@@ -73,6 +74,18 @@ Em todo tipo de campo, `opcoes` é uma lista, e cada opção tem o seu `identifi
 - A Opinião aparece **uma só vez**, qualquer que seja o número de objetos.
 - A opinião do achado não tem placeholders.
 
+### 5.4. Declaração para o formulário
+
+Os campos de seleção única e os placeholders são descritos no template para orientar a montagem do formulário.
+
+- Todo campo e campo filho de seleção única tem `controle`: `radio`, `dropdown` ou `checkbox`. `checkbox` vale somente para campos com opções `true` e `false` (seção 5.2). Achado não tem `controle`: o `tipo_campo` já indica os subformulários.
+- `placeholders` é uma lista que declara os placeholders dos textos. No achado, fica no campo e vale para `unico` e `multiplos`. Na seleção única, fica na opção folha que usa os placeholders.
+- Cada item tem `identificador` (o nome usado entre chaves), `nome` (rótulo) e `controle`: `texto`, `numero`, `dropdown`, `radio` ou `caixas` (várias escolhas).
+- `dropdown`, `radio` e `caixas` têm `opcoes`: uma lista de textos, escritos como entram na frase. `texto` e `numero` não têm.
+- `numero` é um campo de texto com teclado numérico: o valor chega ao laudo como foi digitado.
+- O valor enviado ao motor é sempre texto. Com `caixas`, é uma lista de textos (seção 6).
+- A ordem da lista é a ordem dos campos no subformulário.
+
 ## 6. Placeholders
 
 - Marcação `{nome}` dentro dos textos da `analise` e da `opiniao`. O nome deve coincidir com o enviado na entrada.
@@ -113,6 +126,7 @@ Em todo tipo de campo, `opcoes` é uma lista, e cada opção tem o seu `identifi
 - Essa verificação é um teste automatizado. Qualquer mudança de identificador ou de placeholder no template que quebre os exemplos deve falhar o teste antes de o template ser atualizado em definitivo.
 - Um teste automatizado verifica que, no template real, nenhum campo ou campo filho repete o identificador de uma opção.
 - Um teste automatizado verifica que, no template real, não falta nenhum `nome` de exibição exigido na seção 1.
+- Um teste automatizado verifica, no template real, a declaração da seção 5.4: todo placeholder dos textos está declarado, nenhuma declaração fica sem uso, `opcoes` só existe nos controles que a pedem e `checkbox` só aparece em campos `true`/`false`.
 
 ## 11. Em aberto
 
