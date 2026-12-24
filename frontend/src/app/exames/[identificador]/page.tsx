@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Lora } from "next/font/google";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -8,20 +7,15 @@ import { Cabecalho, Usuario } from "../Cabecalho";
 import { buscarTemplate, NAO_AUTENTICADO } from "../exames";
 import { AreaDeTrabalho } from "./AreaDeTrabalho";
 import estilos from "./laudo.module.css";
+import { Pagina } from "./Pagina";
 
 export const metadata: Metadata = {
   title: "Editar Laudo · Laudaki",
 };
 
-const lora = Lora({
-  variable: "--font-lora",
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-});
-
 export default function LaudoPage({ params }: PageProps<"/exames/[identificador]">) {
   return (
-    <div className={`${lora.variable} ${estilos.pagina}`}>
+    <Pagina>
       <Suspense
         fallback={
           <>
@@ -34,7 +28,7 @@ export default function LaudoPage({ params }: PageProps<"/exames/[identificador]
           <Exame identificador={identificador} />
         ))}
       </Suspense>
-    </div>
+    </Pagina>
   );
 }
 

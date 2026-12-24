@@ -18,8 +18,10 @@ import {
   formatarDataHora,
   hojeLocal,
   montarPreenchimento,
+  restaurarLaudo,
   validarInformacoes,
   type Informacoes,
+  type LaudoAberto,
   type ResultadoSalvamento,
 } from "./salvamento";
 import estilos from "./laudo.module.css";
@@ -35,7 +37,13 @@ interface Props {
   versaoTemplate: number;
   // Montado no servidor, que é quem lê a sessão.
   usuario: ReactNode;
+  // Laudo salvo a revisar; ausente ao começar um laudo novo.
+  aberto?: LaudoAberto;
+  // Ocupa o lugar da tela inteira até o editor ficar pronto.
+  carregando?: ReactNode;
 }
+
+const SEM_INFORMACOES: Informacoes = { nomePaciente: "", dataNascimento: "", dataExame: "" };
 
 export function AreaDeTrabalho(props: Props) {
   const [edicao, setEdicao] = useState(0);
@@ -47,20 +55,33 @@ export function AreaDeTrabalho(props: Props) {
   return <EdicaoLaudo key={edicao} {...props} />;
 }
 
-function EdicaoLaudo({ template, versaoTemplate, usuario }: Props) {
-  const [laudo, setLaudo] = useState(() => criarLaudo(template));
-  const [conteudoInicial] = useState(() => montarConteudo(laudo));
+function EdicaoLaudo({ template, versaoTemplate, usuario, aberto, carregando }: Props) {
+  // `null` é o laudo desatualizado, que não tem formulário.
+  const [restaurado] = useState(() =>
+    aberto ? restaurarLaudo(template, versaoTemplate, aberto) : criarLaudo(template),
+  );
+  const desatualizado = restaurado === null;
+  const [laudo, setLaudo] = useState(() => restaurado ?? criarLaudo(template));
+  const [conteudoInicial] = useState(() => aberto?.conteudo.ops ?? montarConteudo(laudo));
   const [editor, setEditor] = useState<ControleEditor | null>(null);
   // `null` é o item "Informações".
   const [selecionada, setSelecionada] = useState<string | null>(
     template.estruturas_anatomicas[0]?.identificador ?? null,
   );
-  const [informacoes, setInformacoes] = useState<Informacoes>({
-    nomePaciente: "",
-    dataNascimento: "",
-    dataExame: "",
-  });
-  const [salvo, setSalvo] = useState<{ numero: number; quando: string } | null>(null);
+  const [informacoes, setInformacoes] = useState<Informacoes>(() =>
+    aberto
+      ? {
+          nomePaciente: aberto.nomePaciente,
+          dataNascimento: aberto.dataNascimento,
+          dataExame: aberto.dataExame,
+        }
+      : SEM_INFORMACOES,
+  );
+  const [salvo, setSalvo] = useState<{ numero: number; quando: string } | null>(() =>
+    aberto
+      ? { numero: aberto.numero, quando: formatarDataHora(new Date(aberto.atualizadoEm)) }
+      : null,
+  );
   // `null` é a modal fechada.
   const [etapa, setEtapa] = useState<EtapaSalvamento | null>(null);
   const [tentouSalvar, setTentouSalvar] = useState(false);
@@ -107,8 +128,9 @@ function EdicaoLaudo({ template, versaoTemplate, usuario }: Props) {
       resultado = await salvarLaudo(salvo?.numero ?? null, {
         ...informacoes,
         tipoExame: template.identificador,
-        versaoTemplate,
-        preenchimento: montarPreenchimento(laudo),
+        versaoTemplate: aberto?.versaoTemplate ?? versaoTemplate,
+        // Sem formulário, `laudo` tem só as opções padrão: vale o que já estava gravado.
+        preenchimento: aberto && desatualizado ? aberto.preenchimento : montarPreenchimento(laudo),
         conteudo: { ops: editor.lerConteudo() },
       });
     } catch {
@@ -125,57 +147,64 @@ function EdicaoLaudo({ template, versaoTemplate, usuario }: Props) {
     setEtapa({ tipo: "sucesso", ...novoSalvo });
   }
 
+  const oculta = carregando !== undefined && !editor;
+
   return (
     <>
-      <MolduraCabecalho
-        item={template.nome}
-        etiqueta={
-          <span role="status" className={estilosCabecalho.etiqueta} data-salvo={salvo !== null}>
-            {salvo
-              ? `Laudo nº ${salvo.numero} · Salvo em ${salvo.quando}`
-              : "Novo laudo · não salvo"}
-          </span>
-        }
-        acoes={
-          <button
-            type="button"
-            className={`${estilosCabecalho.botaoCabecalho} ${estilosCabecalho.botaoSalvar}`}
-            disabled={!editor}
-            onClick={pedirConfirmacao}
-          >
-            <Image src="/icons/save.svg" alt="" width={14} height={14} />
-            Salvar
-          </button>
-        }
-        usuario={usuario}
-      />
-      {Object.keys(erros).length > 0 ? (
-        <div role="alert" className={`alert alert-danger ${estilos.erroSalvamento}`}>
-          Laudo não salvo. Corrija os campos indicados em Informações.
-        </div>
-      ) : null}
-      <main className={estilos.areaDeTrabalho}>
-        <h1 className="visually-hidden">Laudo: {template.nome}</h1>
-        {selecionada !== null ? <style>{regraDeDestaque(selecionada)}</style> : null}
-        <PainelEstruturas
-          laudo={laudo}
-          identificador={selecionada}
-          desabilitado={!editor}
-          informacoes={
-            <FormularioInformacoes
-              informacoes={informacoes}
-              erros={erros}
-              desabilitado={!editor}
-              aoAlterar={setInformacoes}
-            />
+      {oculta ? carregando : null}
+      {/* Montada mesmo oculta: é isso que carrega o editor. */}
+      <div hidden={oculta} className={estilos.edicao}>
+        <MolduraCabecalho
+          item={template.nome}
+          etiqueta={
+            <span role="status" className={estilosCabecalho.etiqueta} data-salvo={salvo !== null}>
+              {salvo
+                ? `Laudo nº ${salvo.numero} · Salvo em ${salvo.quando}`
+                : "Novo laudo · não salvo"}
+            </span>
           }
-          aoSelecionar={selecionar}
-          aoAlterar={aplicar}
+          acoes={
+            <button
+              type="button"
+              className={`${estilosCabecalho.botaoCabecalho} ${estilosCabecalho.botaoSalvar}`}
+              disabled={!editor}
+              onClick={pedirConfirmacao}
+            >
+              <Image src="/icons/save.svg" alt="" width={14} height={14} />
+              Salvar
+            </button>
+          }
+          usuario={usuario}
         />
-        <section aria-label="Laudo" className={estilos.painelLaudo}>
-          <EditorLaudo conteudo={conteudoInicial} aoMontar={montarEditor} />
-        </section>
-      </main>
+        {Object.keys(erros).length > 0 ? (
+          <div role="alert" className={`alert alert-danger ${estilos.erroSalvamento}`}>
+            Laudo não salvo. Corrija os campos indicados em Informações.
+          </div>
+        ) : null}
+        <main className={estilos.areaDeTrabalho}>
+          <h1 className="visually-hidden">Laudo: {template.nome}</h1>
+          {selecionada !== null ? <style>{regraDeDestaque(selecionada)}</style> : null}
+          <PainelEstruturas
+            laudo={laudo}
+            identificador={selecionada}
+            desabilitado={!editor}
+            desatualizado={desatualizado}
+            informacoes={
+              <FormularioInformacoes
+                informacoes={informacoes}
+                erros={erros}
+                desabilitado={!editor}
+                aoAlterar={setInformacoes}
+              />
+            }
+            aoSelecionar={selecionar}
+            aoAlterar={aplicar}
+          />
+          <section aria-label="Laudo" className={estilos.painelLaudo}>
+            <EditorLaudo conteudo={conteudoInicial} aoMontar={montarEditor} />
+          </section>
+        </main>
+      </div>
       {etapa ? (
         <ModalSalvamento
           etapa={etapa}

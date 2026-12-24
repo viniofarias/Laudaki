@@ -1,5 +1,6 @@
 import type { Op } from "quill";
-import { criarLaudo, type EstadoCampo, type Laudo } from "../../../motor/motor";
+import { aplicarEntrada, criarLaudo, type EstadoCampo, type Laudo } from "../../../motor/motor";
+import type { Template } from "../../../motor/tipos";
 
 export interface Informacoes {
   nomePaciente: string;
@@ -19,6 +20,13 @@ export interface DadosLaudo extends Informacoes {
   versaoTemplate: number;
   preenchimento: Preenchimento;
   conteudo: { ops: Op[] };
+}
+
+// Resposta de GET /laudos/{numero}.
+export interface LaudoAberto extends DadosLaudo {
+  numero: number;
+  // Instante em UTC.
+  atualizadoEm: string;
 }
 
 export type ErroSalvamento = "sessao_expirada" | "recusado" | "inexistente" | "falha";
@@ -89,4 +97,31 @@ export function montarPreenchimento({ template, preenchimento }: Laudo): Preench
     if (alterados.length > 0) alterado[estrutura] = Object.fromEntries(alterados);
   }
   return alterado;
+}
+
+// Reaplica ao template as escolhas salvas. `null` indica laudo desatualizado: a versão do template
+// é outra ou alguma escolha não pode ser aplicada a ele.
+export function restaurarLaudo(
+  template: Template,
+  versaoAtual: number,
+  { versaoTemplate, preenchimento }: Pick<LaudoAberto, "versaoTemplate" | "preenchimento">,
+): Laudo | null {
+  if (versaoTemplate !== versaoAtual) return null;
+  try {
+    let laudo = criarLaudo(template);
+    for (const [estrutura, campos] of Object.entries(preenchimento)) {
+      for (const [campo, { opcoes, placeholders }] of Object.entries(campos)) {
+        laudo = aplicarEntrada(laudo, {
+          tipo_exame: template.identificador,
+          estrutura_anatomica: estrutura,
+          campo,
+          opcoes,
+          placeholders: [...placeholders],
+        });
+      }
+    }
+    return laudo;
+  } catch {
+    return null;
+  }
 }

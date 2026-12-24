@@ -2,7 +2,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { carregarTemplateReal } from "../../../motor/dadosDeTeste";
 import { aplicarEntrada, criarLaudo, type Laudo } from "../../../motor/motor";
 import type { EntradaMotor } from "../../../motor/tipos";
-import { formatarDataHora, hojeLocal, montarPreenchimento, validarInformacoes } from "./salvamento";
+import {
+  formatarDataHora,
+  hojeLocal,
+  montarPreenchimento,
+  restaurarLaudo,
+  validarInformacoes,
+  type Preenchimento,
+} from "./salvamento";
 
 describe("validarInformacoes", () => {
   const VALIDAS = {
@@ -141,5 +148,61 @@ describe("montarPreenchimento", () => {
 
     expect(laudo.textos.vias_biliares.analise).toContain("{graduacao}");
     expect(reconstruir(laudo).textos).toEqual(laudo.textos);
+  });
+});
+
+describe("restaurarLaudo", () => {
+  const template = carregarTemplateReal();
+  // Chaves fora da ordem em que o formulário as escreve: o jsonb não preserva a ordem.
+  const PREENCHIMENTO: Preenchimento = {
+    vias_biliares: {
+      condicoes: {
+        placeholders: [{ tipo: ["intra-hepáticas"] }],
+        opcoes: { identificador: "dilatado" },
+      },
+    },
+    figado: {
+      hemangiomas: { placeholders: [{ segmento: "VI", dimensao: "6,0" }, { dimensao: "3,0" }] },
+      parenquima_hepatico: {
+        placeholders: [],
+        opcoes: {
+          campos_filhos: [
+            { opcoes: { identificador: "grau_ii" }, identificador: "graduacao_esteatose" },
+            { opcoes: { identificador: "true" }, identificador: "dimensoes_aumentadas_esteatose" },
+          ],
+          identificador: "esteatose",
+        },
+      },
+    },
+  };
+
+  it("restaura campos filhos, achados e marcações, e não muda o preenchimento", () => {
+    const laudo = restaurarLaudo(template, 3, { versaoTemplate: 3, preenchimento: PREENCHIMENTO });
+
+    expect(laudo).not.toBeNull();
+    if (!laudo) return;
+    expect(montarPreenchimento(laudo)).toEqual(PREENCHIMENTO);
+    expect(laudo.textos.figado.analise.split("\n")).toHaveLength(4);
+    expect(laudo.textos.figado.analise).toContain("{segmento}");
+    expect(laudo.textos.vias_biliares.analise).toContain("{graduacao}");
+    // O que não foi salvo fica na opção padrão.
+    expect(laudo.preenchimento.pancreas).toEqual(criarLaudo(template).preenchimento.pancreas);
+  });
+
+  it("não restaura laudo de outra versão do template", () => {
+    const salvo = { versaoTemplate: 2, preenchimento: PREENCHIMENTO };
+    expect(restaurarLaudo(template, 3, salvo)).toBeNull();
+  });
+
+  it.each([
+    ["estrutura", { inexistente: { condicoes: { placeholders: [] } } }],
+    ["campo", { figado: { inexistente: { placeholders: [] } } }],
+    [
+      "opção",
+      { veia_porta: { condicoes: { opcoes: { identificador: "inexistente" }, placeholders: [] } } },
+    ],
+    ["placeholder", { figado: { cistos: { placeholders: [{ inexistente: "1" }] } } }],
+  ] satisfies [string, Preenchimento][])("não restaura preenchimento inaplicável: %s", (_caso, preenchimento) => {
+    expect(restaurarLaudo(template, 3, { versaoTemplate: 3, preenchimento })).toBeNull();
   });
 });

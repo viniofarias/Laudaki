@@ -17,6 +17,22 @@
   font-size: 15px;
 }
 
+.carregando {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 0;
+  padding: 64px 24px;
+  color: var(--laudaki-texto-suave);
+  font-size: 15px;
+}
+
+/* Só agrupa a tela para ocultá-la; não participa do layout. */
+.edicao {
+  display: contents;
+}
+
 .erroSalvamento {
   margin: 0;
   padding: 10px 24px;

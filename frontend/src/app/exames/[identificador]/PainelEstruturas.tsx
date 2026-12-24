@@ -18,6 +18,8 @@ interface PropsFormulario {
 interface Props extends Omit<PropsFormulario, "estrutura"> {
   // Estrutura selecionada; `null` é o item "Informações".
   identificador: string | null;
+  // O formulário não pôde ser restaurado: uma explicação ocupa o lugar dos campos.
+  desatualizado: boolean;
   informacoes: ReactNode;
   aoSelecionar: (identificador: string | null) => void;
 }
@@ -26,6 +28,7 @@ export function PainelEstruturas({
   laudo,
   identificador,
   desabilitado,
+  desatualizado,
   informacoes,
   aoSelecionar,
   aoAlterar,
@@ -67,12 +70,19 @@ export function PainelEstruturas({
         {selecionada ? (
           <>
             <h2 className={estilos.tituloParametros}>Parâmetros: {selecionada.nome}</h2>
-            <Formulario
-              estrutura={selecionada}
-              laudo={laudo}
-              desabilitado={desabilitado}
-              aoAlterar={aoAlterar}
-            />
+            {desatualizado ? (
+              <p className={estilos.semParametros}>
+                O formulário não pode ser restaurado neste laudo, pois a versão do template em que
+                foi construído está desatualizada. O texto e as “Informações” continuam editáveis.
+              </p>
+            ) : (
+              <Formulario
+                estrutura={selecionada}
+                laudo={laudo}
+                desabilitado={desabilitado}
+                aoAlterar={aoAlterar}
+              />
+            )}
           </>
         ) : null}
       </section>
