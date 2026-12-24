@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using Laudaki.Api.Laudos.Dtos;
 using Laudaki.Api.Laudos.Entities;
 using Laudaki.Api.Laudos.Repositories;
@@ -31,6 +32,25 @@ public class LaudosService(ILaudosRepository laudos, ITiposExameRepository tipos
         }).ToList();
         var totalPaginas = (int)Math.Ceiling(total / (double)LaudosPorPagina);
         return new ResultadoBusca(new PaginaLaudosDto(listados, total, totalPaginas), []);
+    }
+
+    public async Task<LaudoDto?> ConsultarAsync(long numero, Guid usuarioId)
+    {
+        var laudo = await laudos.BuscarAsync(numero, usuarioId);
+        return laudo is null
+            ? null
+            : new LaudoDto
+            {
+                Numero = laudo.Id,
+                TipoExame = laudo.TipoExame!.Identificador,
+                VersaoTemplate = laudo.VersaoTemplate,
+                NomePaciente = laudo.NomePaciente,
+                DataNascimento = laudo.DataNascimento,
+                DataExame = laudo.DataExame,
+                Preenchimento = JsonNode.Parse(laudo.Preenchimento)!,
+                Conteudo = JsonNode.Parse(laudo.Conteudo)!,
+                AtualizadoEm = laudo.AtualizadoEm,
+            };
     }
 
     public async Task<ResultadoSalvamento> CriarAsync(SalvarLaudoDto dados, Guid usuarioId)

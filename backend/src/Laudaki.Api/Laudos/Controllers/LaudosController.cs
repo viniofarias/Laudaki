@@ -27,6 +27,18 @@ public class LaudosController(ILaudosService servico) : ControllerBase
         return resultado.Pagina is null ? DadosInvalidos(resultado.Erros) : resultado.Pagina;
     }
 
+    [HttpGet("{numero:long}")]
+    public async Task<ActionResult<LaudoDto>> Consultar(long numero)
+    {
+        if (UsuarioDoToken() is not { } usuarioId)
+        {
+            return Unauthorized();
+        }
+
+        var laudo = await servico.ConsultarAsync(numero, usuarioId);
+        return laudo is null ? NotFound() : laudo;
+    }
+
     [HttpPost]
     public async Task<ActionResult<LaudoSalvoDto>> Criar(SalvarLaudoDto dados)
     {

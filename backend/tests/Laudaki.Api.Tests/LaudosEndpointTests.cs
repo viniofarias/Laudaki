@@ -182,6 +182,53 @@ public class LaudosEndpointTests(BancoMigradoFixture banco) : IClassFixture<Banc
         Assert.Equal(NomePaciente, (await LaudoUnicoAsync()).NomePaciente);
     }
 
+    [Fact]
+    public async Task ConsultaOProprioLaudoComoFoiSalvo()
+    {
+        await using var api = CriarApi();
+        var cliente = Cliente(api, Dono);
+        var numero = await CriarLaudoAsync(cliente);
+
+        var resposta = await cliente.GetAsync($"/laudos/{numero}");
+
+        Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
+        var esperado = Dados();
+        esperado["numero"] = numero;
+        esperado["nomePaciente"] = NomePaciente;
+        var obtido = JsonNode.Parse(await resposta.Content.ReadAsStringAsync())!.AsObject();
+        var atualizadoEm = obtido["atualizadoEm"]!.GetValue<DateTimeOffset>();
+        Assert.Equal((await LaudoUnicoAsync()).AtualizadoEm, atualizadoEm.UtcDateTime);
+        obtido.Remove("atualizadoEm");
+        AssertJson(esperado, obtido.ToJsonString());
+        Assert.DoesNotContain(_logs.Mensagens, m => m.Contains(NomePaciente) || m.Contains(TextoDoLaudo));
+    }
+
+    [Fact]
+    public async Task ConsultaDeLaudoAlheioDevolve404ComoADeUmInexistente()
+    {
+        await using var api = CriarApi();
+        var numero = await CriarLaudoAsync(Cliente(api, Dono));
+        var intruso = Cliente(api, OutroUsuario);
+
+        var alheio = await intruso.GetAsync($"/laudos/{numero}");
+        var inexistente = await intruso.GetAsync($"/laudos/{numero + 1}");
+
+        Assert.Equal(HttpStatusCode.NotFound, alheio.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, inexistente.StatusCode);
+        Assert.DoesNotContain(NomePaciente, await alheio.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task ConsultaSemTokenDevolve401()
+    {
+        await using var api = CriarApi();
+        var numero = await CriarLaudoAsync(Cliente(api, Dono));
+
+        var resposta = await api.CreateClient().GetAsync($"/laudos/{numero}");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, resposta.StatusCode);
+    }
+
     [Theory]
     [InlineData("tipoExame", "null")]
     [InlineData("tipoExame", "\"exame_inexistente\"")]
