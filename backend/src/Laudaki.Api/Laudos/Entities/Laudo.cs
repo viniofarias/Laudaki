@@ -17,6 +17,9 @@ public class Laudo
 
     // Texto inteiro do editor, no formato Delta do Quill.
     public required string Conteudo { get; set; }
+
+    // Preenchido, o laudo não pode mais ser alterado.
+    public DateTime? ExportadoEm { get; set; }
     public DateTime CriadoEm { get; set; }
     public DateTime AtualizadoEm { get; set; }
 }

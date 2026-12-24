@@ -16,4 +16,5 @@ public class LaudoDto
     public required JsonNode Preenchimento { get; init; }
     public required JsonNode Conteudo { get; init; }
     public required DateTime AtualizadoEm { get; init; }
+    public required bool Exportado { get; init; }
 }

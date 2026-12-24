@@ -17,6 +17,7 @@ builder.Services.AddScoped<ICargaTemplates, CargaTemplates>();
 builder.Services.AddScoped<IExamesService, ExamesService>();
 builder.Services.AddScoped<ILaudosRepository, LaudosRepository>();
 builder.Services.AddScoped<ILaudosService, LaudosService>();
+builder.Services.AddSingleton<IPdfLaudo, PdfLaudo>();
 builder.Services.AddScoped<IUsuariosRepository, UsuariosRepository>();
 builder.Services.AddScoped<ILoginService, LoginService>();
 builder.Services.AddScoped<ICargaUsuarioDesenvolvimento, CargaUsuarioDesenvolvimento>();

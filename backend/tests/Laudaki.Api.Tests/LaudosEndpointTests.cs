@@ -195,6 +195,7 @@ public class LaudosEndpointTests(BancoMigradoFixture banco) : IClassFixture<Banc
         var esperado = Dados();
         esperado["numero"] = numero;
         esperado["nomePaciente"] = NomePaciente;
+        esperado["exportado"] = false;
         var obtido = JsonNode.Parse(await resposta.Content.ReadAsStringAsync())!.AsObject();
         var atualizadoEm = obtido["atualizadoEm"]!.GetValue<DateTimeOffset>();
         Assert.Equal((await LaudoUnicoAsync()).AtualizadoEm, atualizadoEm.UtcDateTime);

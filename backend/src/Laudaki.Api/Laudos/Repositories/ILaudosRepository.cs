@@ -10,5 +10,7 @@ public interface ILaudosRepository
     // Dos alterados mais recentemente para os mais antigos. O total considera os filtros, e não a página.
     Task<(List<LaudoResumido> Laudos, int Total)> ListarAsync(BuscaLaudosDto busca, Guid usuarioId, int porPagina);
     void Adicionar(Laudo laudo);
-    Task SalvarAsync();
+
+    // Falso se um laudo foi exportado por outra requisição depois de lido: nada é gravado.
+    Task<bool> SalvarAsync();
 }

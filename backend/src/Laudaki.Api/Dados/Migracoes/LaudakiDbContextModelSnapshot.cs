@@ -92,6 +92,11 @@ namespace Laudaki.Api.Dados.Migracoes
                         .HasColumnType("date")
                         .HasColumnName("data_nascimento");
 
+                    b.Property<DateTime?>("ExportadoEm")
+                        .IsConcurrencyToken()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("exportado_em");
+
                     b.Property<string>("NomePaciente")
                         .IsRequired()
                         .HasColumnType("text")

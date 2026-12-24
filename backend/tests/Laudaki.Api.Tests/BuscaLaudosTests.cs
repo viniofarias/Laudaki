@@ -122,7 +122,8 @@ public class BuscaLaudosTests(BancoMigradoFixture banco) : IClassFixture<BancoMi
         var esperado = JsonNode.Parse("""
             {
               "numero": 1, "nomePaciente": "Paciente Fictício", "dataNascimento": "1980-02-29",
-              "dataExame": "2026-01-15", "tipoExame": "Exame Á", "atualizadoEm": "2026-01-15T12:05:00Z"
+              "dataExame": "2026-01-15", "tipoExame": "Exame Á", "atualizadoEm": "2026-01-15T12:05:00Z",
+              "exportado": false
             }
             """);
         Assert.True(JsonNode.DeepEquals(esperado, laudo), laudo.ToJsonString());

@@ -11,4 +11,5 @@ public class LaudoListadoDto
     // Nome de exibição, e não o identificador.
     public required string TipoExame { get; init; }
     public required DateTime AtualizadoEm { get; init; }
+    public required bool Exportado { get; init; }
 }

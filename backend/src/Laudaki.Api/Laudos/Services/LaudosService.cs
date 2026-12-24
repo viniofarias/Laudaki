@@ -5,8 +5,8 @@ using Laudaki.Api.Laudos.Repositories;
 
 namespace Laudaki.Api.Laudos.Services;
 
-public class LaudosService(ILaudosRepository laudos, ITiposExameRepository tiposExame, IExamesService exames)
-    : ILaudosService
+public class LaudosService(ILaudosRepository laudos, ITiposExameRepository tiposExame, IExamesService exames,
+    IPdfLaudo pdf) : ILaudosService
 {
     public const int LaudosPorPagina = 20;
 
@@ -29,6 +29,7 @@ public class LaudosService(ILaudosRepository laudos, ITiposExameRepository tipos
             DataExame = l.DataExame,
             TipoExame = nomes[l.IdentificadorExame],
             AtualizadoEm = l.AtualizadoEm,
+            Exportado = l.Exportado,
         }).ToList();
         var totalPaginas = (int)Math.Ceiling(total / (double)LaudosPorPagina);
         return new ResultadoBusca(new PaginaLaudosDto(listados, total, totalPaginas), []);
@@ -50,6 +51,7 @@ public class LaudosService(ILaudosRepository laudos, ITiposExameRepository tipos
                 Preenchimento = JsonNode.Parse(laudo.Preenchimento)!,
                 Conteudo = JsonNode.Parse(laudo.Conteudo)!,
                 AtualizadoEm = laudo.AtualizadoEm,
+                Exportado = laudo.ExportadoEm is not null,
             };
     }
 
@@ -98,6 +100,69 @@ public class LaudosService(ILaudosRepository laudos, ITiposExameRepository tipos
             return null;
         }
 
+        if (RecusarAlteracao(laudo, dados) is { } recusa)
+        {
+            return recusa;
+        }
+
+        Preencher(laudo, dados, DateTime.UtcNow);
+        return await GravarAsync(laudo);
+    }
+
+    public async Task<ResultadoSalvamento?> ExportarAsync(long numero, SalvarLaudoDto dados, Guid usuarioId)
+    {
+        var laudo = await laudos.BuscarAsync(numero, usuarioId);
+        if (laudo is null)
+        {
+            return null;
+        }
+
+        if (RecusarAlteracao(laudo, dados) is { } recusa)
+        {
+            return recusa;
+        }
+
+        var agora = DateTime.UtcNow;
+        Preencher(laudo, dados, agora);
+        laudo.ExportadoEm = agora;
+        if (LinhasDoLaudo.TemMarcacaoPendente(laudo.Conteudo))
+        {
+            return Recusar("conteudo", "O texto tem marcações não preenchidas.");
+        }
+
+        // Antes de gravar: um laudo que não vira PDF não pode ser encerrado.
+        if (pdf.Gerar(laudo) is null)
+        {
+            return Recusar("conteudo", "O texto ou o nome do paciente tem caracteres que o PDF não aceita.");
+        }
+
+        return await GravarAsync(laudo);
+    }
+
+    public async Task<ResultadoPdf?> GerarPdfAsync(long numero, Guid usuarioId)
+    {
+        var laudo = await laudos.BuscarAsync(numero, usuarioId);
+        if (laudo is null)
+        {
+            return null;
+        }
+
+        if (laudo.ExportadoEm is null)
+        {
+            return new ResultadoPdf(null);
+        }
+
+        return new ResultadoPdf(pdf.Gerar(laudo)
+            ?? throw new InvalidOperationException($"O PDF do laudo {numero} não pôde ser gerado."));
+    }
+
+    private static ResultadoSalvamento? RecusarAlteracao(Laudo laudo, SalvarLaudoDto dados)
+    {
+        if (laudo.ExportadoEm is not null)
+        {
+            return JaExportado();
+        }
+
         var erros = ValidacaoLaudo.Validar(dados);
         if (erros.Count > 0)
         {
@@ -115,10 +180,13 @@ public class LaudosService(ILaudosRepository laudos, ITiposExameRepository tipos
             return Recusar("versaoTemplate", "A versão do template não é a do laudo salvo.");
         }
 
-        Preencher(laudo, dados, DateTime.UtcNow);
-        await laudos.SalvarAsync();
-        return new ResultadoSalvamento(laudo.Id, []);
+        return null;
     }
+
+    private async Task<ResultadoSalvamento> GravarAsync(Laudo laudo) =>
+        await laudos.SalvarAsync() ? new ResultadoSalvamento(laudo.Id, []) : JaExportado();
+
+    private static ResultadoSalvamento JaExportado() => new(0, [], JaExportado: true);
 
     private static void Preencher(Laudo laudo, SalvarLaudoDto dados, DateTime agora)
     {

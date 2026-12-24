@@ -9,4 +9,5 @@ public class LaudoResumido
     public required DateOnly DataExame { get; init; }
     public required string IdentificadorExame { get; init; }
     public required DateTime AtualizadoEm { get; init; }
+    public required bool Exportado { get; init; }
 }

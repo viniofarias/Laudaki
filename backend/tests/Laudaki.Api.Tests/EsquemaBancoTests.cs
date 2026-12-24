@@ -19,7 +19,7 @@ public class EsquemaBancoTests(BancoMigradoFixture banco) : IClassFixture<BancoM
             ("id", "bigint"), ("tipo_exame_id", Inteiro), ("versao_template", Inteiro), ("usuario_id", "uuid"),
             ("nome_paciente", Texto), ("data_nascimento", "date"), ("data_exame", "date"),
             ("preenchimento", "jsonb"), ("conteudo", "jsonb"),
-            ("criado_em", DataHora), ("atualizado_em", DataHora),
+            ("exportado_em", DataHora), ("criado_em", DataHora), ("atualizado_em", DataHora),
         ],
         ["usuarios"] =
         [
@@ -44,14 +44,15 @@ public class EsquemaBancoTests(BancoMigradoFixture banco) : IClassFixture<BancoM
     [InlineData("tipos_exame")]
     [InlineData("laudos")]
     [InlineData("usuarios")]
-    public async Task ColunasTemNomeETipoDoModeloETodasSaoObrigatorias(string tabela)
+    public async Task ColunasTemNomeETipoDoModeloESoAExportacaoEhOpcional(string tabela)
     {
         var colunas = await banco.ConsultarAsync($"""
             SELECT column_name, data_type, is_nullable FROM information_schema.columns
             WHERE table_schema = 'public' AND table_name = '{tabela}'
             """);
 
-        var esperado = ColunasEsperadas[tabela].Select(c => (c.Coluna, c.Tipo, "NO")).OrderBy(c => c.Coluna);
+        var esperado = ColunasEsperadas[tabela].Select(c =>
+            (c.Coluna, c.Tipo, c.Coluna == "exportado_em" ? "YES" : "NO")).OrderBy(c => c.Coluna);
         var obtido = colunas.Select(c => (c[0], c[1], c[2])).OrderBy(c => c.Item1);
         Assert.Equal(esperado, obtido);
     }

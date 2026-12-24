@@ -53,6 +53,7 @@ public class LaudosRepository(LaudakiDbContext contexto) : ILaudosRepository
                 DataExame = l.DataExame,
                 IdentificadorExame = l.TipoExame!.Identificador,
                 AtualizadoEm = l.AtualizadoEm,
+                Exportado = l.ExportadoEm != null,
             })
             .ToListAsync();
         return (laudos, total);
@@ -60,5 +61,16 @@ public class LaudosRepository(LaudakiDbContext contexto) : ILaudosRepository
 
     public void Adicionar(Laudo laudo) => contexto.Laudos.Add(laudo);
 
-    public Task SalvarAsync() => contexto.SaveChangesAsync();
+    public async Task<bool> SalvarAsync()
+    {
+        try
+        {
+            await contexto.SaveChangesAsync();
+            return true;
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return false;
+        }
+    }
 }

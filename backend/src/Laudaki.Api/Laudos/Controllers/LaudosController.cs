@@ -61,10 +61,48 @@ public class LaudosController(ILaudosService servico) : ControllerBase
             return Unauthorized();
         }
 
-        var resultado = await servico.AtualizarAsync(numero, dados, usuarioId);
+        return Responder(await servico.AtualizarAsync(numero, dados, usuarioId));
+    }
+
+    [HttpPost("{numero:long}/exportacao")]
+    public async Task<ActionResult<LaudoSalvoDto>> Exportar(long numero, SalvarLaudoDto dados)
+    {
+        if (UsuarioDoToken() is not { } usuarioId)
+        {
+            return Unauthorized();
+        }
+
+        return Responder(await servico.ExportarAsync(numero, dados, usuarioId));
+    }
+
+    // Só de laudo exportado: um rascunho não pode circular como PDF final.
+    [HttpGet("{numero:long}/pdf")]
+    public async Task<IActionResult> BaixarPdf(long numero)
+    {
+        if (UsuarioDoToken() is not { } usuarioId)
+        {
+            return Unauthorized();
+        }
+
+        var resultado = await servico.GerarPdfAsync(numero, usuarioId);
         if (resultado is null)
         {
             return NotFound();
+        }
+
+        return resultado.Pdf is null ? Conflict() : File(resultado.Pdf, "application/pdf", $"laudo-{numero}.pdf");
+    }
+
+    private ActionResult<LaudoSalvoDto> Responder(ResultadoSalvamento? resultado)
+    {
+        if (resultado is null)
+        {
+            return NotFound();
+        }
+
+        if (resultado.JaExportado)
+        {
+            return Conflict();
         }
 
         return resultado.Erros.Count > 0 ? DadosInvalidos(resultado.Erros) : new LaudoSalvoDto(resultado.Numero);

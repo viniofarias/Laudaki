@@ -56,6 +56,8 @@ public class LaudakiDbContext(DbContextOptions<LaudakiDbContext> options) : DbCo
             e.Property(l => l.DataExame).HasColumnName("data_exame");
             e.Property(l => l.Preenchimento).HasColumnName("preenchimento").HasColumnType("jsonb");
             e.Property(l => l.Conteudo).HasColumnName("conteudo").HasColumnType("jsonb");
+            // Token de concorrência: a gravação falha se o laudo foi exportado depois de lido.
+            e.Property(l => l.ExportadoEm).HasColumnName("exportado_em").IsConcurrencyToken();
             e.Property(l => l.CriadoEm).HasColumnName("criado_em");
             e.Property(l => l.AtualizadoEm).HasColumnName("atualizado_em");
 
