@@ -64,7 +64,7 @@ Um registro por tipo de exame.
 - "Salvar" aceita marcações `{nome}` não preenchidas. "Salvar e Exportar PDF" bloqueia e lista o que falta.
 - Há duas ações de gravação: "Salvar" e "Salvar e Exportar PDF". O laudo não tem situação (rascunho ou finalizado) e pode ser editado depois de salvo.
 - Abrir um laudo salvo na tela do laudo restaura as "Informações", o formulário a partir do `preenchimento` e o editor a partir do `conteudo`, com as edições manuais. O texto não é gerado de novo na abertura; uma alteração posterior no formulário substitui só os parágrafos da estrutura alterada. "Salvar" atualiza o mesmo registro.
-- Laudo desatualizado é aquele cuja `versao_template` difere da `versao` atual do seu tipo de exame. O banco guarda só a versão atual do template, então o formulário não é restaurado: o laudo abre com o texto editável, o formulário bloqueado e uma explicação.
+- Laudo desatualizado é aquele cuja `versao_template` difere da `versao` atual do seu tipo de exame. O banco guarda só a versão atual do template, então o formulário não é restaurado: o laudo abre com o texto editável e uma explicação no lugar dos campos de parâmetros.
 - O usuário pode excluir os próprios laudos, com confirmação. A exclusão é definitiva e remove o registro.
 - A lista de laudos é paginada, dos mais recentes para os mais antigos pela última alteração (`atualizado_em`; no empate, maior número primeiro), com 20 laudos por página. Vale também para os resultados de busca.
 - O PDF é gerado sob demanda a partir dos dados do laudo e não é armazenado. Por enquanto não leva assinatura nem CRM.

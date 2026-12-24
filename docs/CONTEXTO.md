@@ -67,7 +67,7 @@ Na tela do laudo, o item "Informações", no topo do menu lateral, reúne nome d
 
 A consulta fica na tela "Laudos", que lista número, paciente, data de nascimento, data do exame, tipo de exame e última alteração (data e hora no fuso do navegador).
 
-Clicar em um laudo da lista o abre na tela do laudo, com os dados, o formulário e o texto como foram salvos, para revisar e salvar no mesmo registro. Se o template mudou desde o salvamento, o formulário de parâmetros fica bloqueado; o texto e as "Informações" continuam editáveis.
+Clicar em um laudo da lista o abre na tela do laudo, com os dados, o formulário e o texto como foram salvos, para revisar e salvar no mesmo registro. Se o template mudou desde o salvamento, os campos de parâmetros não são exibidos, e uma explicação ocupa o lugar deles; o texto e as "Informações" continuam editáveis.
 
 **Navegação:** um botão no cabeçalho, junto ao nome do usuário, abre uma barra lateral com "Início", "Laudos" e "Sair". "Meu perfil" e "Configurações" aparecem desabilitados, como "Em breve": não têm tela nem rota. "Sair" é o botão de logout que antes ficava no cabeçalho. Na tela do laudo, escolher qualquer item da barra, inclusive "Sair", pede confirmação.
 
