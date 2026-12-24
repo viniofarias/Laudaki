@@ -65,9 +65,10 @@ Um registro por tipo de exame.
 - "Salvar" aceita marcações `{nome}` não preenchidas. "Salvar e Exportar PDF" bloqueia e lista o que falta.
 - Há duas ações de gravação: "Salvar" e "Salvar e Exportar PDF". O laudo pode ser editado depois de salvo, até ser exportado.
 - Exportar é definitivo: exige confirmação, salva o laudo e registra `exportado_em`. A API recusa qualquer alteração em laudo exportado, que só pode ser visualizado em PDF.
+- A exportação também é recusada se o texto ou o nome do paciente tiver caractere que a fonte do PDF não tem, como emoji. O laudo continua editável.
 - Abrir um laudo salvo na tela do laudo restaura as "Informações", o formulário a partir do `preenchimento` e o editor a partir do `conteudo`, com as edições manuais. O texto não é gerado de novo na abertura; uma alteração posterior no formulário substitui só os parágrafos da estrutura alterada. "Salvar" atualiza o mesmo registro.
 - Laudo desatualizado é aquele cuja `versao_template` difere da `versao` atual do seu tipo de exame. O banco guarda só a versão atual do template, então o formulário não é restaurado: o laudo abre com o texto editável e uma explicação no lugar dos campos de parâmetros.
-- O usuário pode excluir os próprios laudos, com confirmação. A exclusão é definitiva e remove o registro.
+- O usuário pode excluir os próprios laudos pela lista, inclusive os exportados, com confirmação. A exclusão é definitiva e remove o registro, e o número não é reutilizado.
 - A lista de laudos é paginada, dos mais recentes para os mais antigos pela última alteração (`atualizado_em`; no empate, maior número primeiro), com 20 laudos por página. Vale também para os resultados de busca.
 - O PDF é gerado no backend, com QuestPDF (licença Community), a partir dos dados salvos, e não é armazenado. Traz o número do laudo, nome e data de nascimento do paciente, data do exame e o texto com a formatação. O nome do arquivo é `laudo-{numero}.pdf`, sem dados do paciente. Por enquanto não leva assinatura nem CRM.
 
