@@ -42,6 +42,11 @@ export function hojeLocal(agora = new Date()): string {
   return `${agora.getFullYear()}-${doisDigitos(agora.getMonth() + 1)}-${doisDigitos(agora.getDate())}`;
 }
 
+// AAAA-MM-DD para DD/MM/AAAA, sem passar por Date, que aplicaria o fuso.
+export function formatarData(data: string): string {
+  return data.split("-").reverse().join("/");
+}
+
 // No fuso do navegador: "23/12/2026 às 22:20".
 export function formatarDataHora(momento: Date): string {
   const data = momento.toLocaleDateString("pt-BR");

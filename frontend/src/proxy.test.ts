@@ -42,9 +42,11 @@ describe("proxy", () => {
   it.each([
     ["/exames", true],
     ["/exames/abdome_total", true],
+    ["/laudos", true],
+    ["/laudos/1", true],
     ["/login", false],
     ["/sair", false],
-  ])("protege só as telas de exames: %s", (url, protegida) => {
+  ])("protege só as telas logadas: %s", (url, protegida) => {
     expect(unstable_doesMiddlewareMatch({ config, url })).toBe(protegida);
   });
 });
