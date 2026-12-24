@@ -67,6 +67,8 @@ Na tela do laudo, o item "Informações", no topo do menu lateral, reúne nome d
 
 A consulta fica na tela "Laudos", que lista número, paciente, data de nascimento, data do exame, tipo de exame e última alteração (data e hora no fuso do navegador).
 
+Clicar em um laudo da lista o abre na tela do laudo, com os dados, o formulário e o texto como foram salvos, para revisar e salvar no mesmo registro. Se o template mudou desde o salvamento, o formulário de parâmetros fica bloqueado; o texto e as "Informações" continuam editáveis.
+
 **Navegação:** um botão no cabeçalho, junto ao nome do usuário, abre uma barra lateral com "Início", "Laudos" e "Sair". "Meu perfil" e "Configurações" aparecem desabilitados, como "Em breve": não têm tela nem rota. "Sair" é o botão de logout que antes ficava no cabeçalho. Na tela do laudo, escolher qualquer item da barra, inclusive "Sair", pede confirmação.
 
 ## 3. Escopo funcional
@@ -89,7 +91,6 @@ Os requisitos primordiais do núcleo do sistema são:
 
 As funcionalidades abaixo fazem parte das possibilidades de evolução do sistema, mas não integram o escopo inicial do núcleo. Seus requisitos poderão ser detalhados quando chegar o momento de implementá-las.
 
-- **Edição de laudos salvos:** reabrir um laudo restaurando o formulário a partir dos parâmetros salvos (hidratação do formulário). Alterações manuais no texto se perdem, e o usuário é avisado. Laudos feitos com versão desatualizada do template só podem ser visualizados e ter o texto editado manualmente.
 - **Personalização de templates:** permitir que cada usuário edite os templates para adaptá-los às suas preferências.
 - **Integração com a Fetal Medicine Foundation (FMF):** utilizar serviços da fundação para realizar cálculos de riscos gestacionais.
 - **Calculadoras de classificações RADS:** disponibilizar calculadoras internas para classificações de cistos e outras aplicações pertinentes.
@@ -123,7 +124,7 @@ O TypeScript também deverá contribuir para:
 - Trocar a opção de um campo descarta os placeholders e os campos filhos da opção anterior. Ao voltar a ela, tudo começa no padrão.
 - Se o usuário apagou o parágrafo de uma estrutura e depois alterou o formulário dela, o parágrafo volta na posição da estrutura, na ordem do template.
 - No formulário, o dropdown de placeholder começa vazio, e a marcação fica visível no laudo até a escolha. Estrutura sem campos avisa que não há parâmetros.
-- Trocar de estrutura e alterar um campo devem responder em menos de 100 ms, no build de produção e com a CPU limitada em 4x.
+- Trocar de estrutura e alterar um campo devem responder em menos de 100 ms, no build de produção e com a CPU limitada em 4x. A meta não vale para a abertura de um laudo salvo, que pode demorar mais e mostra um indicador de carregamento até a tela estar completa.
 - O trecho da estrutura selecionada (Análise e Opinião) fica destacado só pelo estilo, sem mudar o texto, o Ctrl+Z, o que é copiado ou o que será exportado. A tela rola até ele apenas ao trocar de estrutura, e só quando formulário e laudo estão lado a lado.
 - Quando formulário e laudo estão lado a lado, o formulário fica fixo na tela enquanto o laudo rola.
 
