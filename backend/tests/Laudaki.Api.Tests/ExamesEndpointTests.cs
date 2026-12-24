@@ -21,6 +21,7 @@ public class ExamesEndpointTests(BancoMigradoFixture banco) : IClassFixture<Banc
         new WebApplicationFactory<Program>().WithWebHostBuilder(b => b
             .UseEnvironment("Testing")
             .UseSetting("ConnectionStrings:Laudaki", banco.ConnectionString)
+            .UseSetting("Jwt:Chave", TokenDeTeste.Chave)
             .ConfigureLogging(l =>
             {
                 if (logs is not null) l.AddProvider(logs);
@@ -56,7 +57,7 @@ public class ExamesEndpointTests(BancoMigradoFixture banco) : IClassFixture<Banc
         }
 
         await using var api = CriarApi();
-        var resposta = await api.CreateClient().GetAsync("/exames");
+        var resposta = await api.CriarClienteAutenticado().GetAsync("/exames");
 
         resposta.EnsureSuccessStatusCode();
         var esperado = JsonNode.Parse("""
@@ -91,7 +92,7 @@ public class ExamesEndpointTests(BancoMigradoFixture banco) : IClassFixture<Banc
         var logs = new LogsCapturados();
         await using var api = CriarApi(logs);
 
-        var resposta = await api.CreateClient().GetAsync("/exames");
+        var resposta = await api.CriarClienteAutenticado().GetAsync("/exames");
 
         Assert.Equal(500, (int)resposta.StatusCode);
         Assert.Equal("application/problem+json", resposta.Content.Headers.ContentType?.MediaType);
@@ -133,7 +134,7 @@ public class ExamesEndpointTests(BancoMigradoFixture banco) : IClassFixture<Banc
         }
 
         await using var api = CriarApi();
-        var resposta = await api.CreateClient().GetAsync("/exames/exame_a");
+        var resposta = await api.CriarClienteAutenticado().GetAsync("/exames/exame_a");
 
         resposta.EnsureSuccessStatusCode();
         var esperado = new JsonObject { ["versao"] = 2, ["template"] = JsonNode.Parse(template) };
@@ -146,7 +147,7 @@ public class ExamesEndpointTests(BancoMigradoFixture banco) : IClassFixture<Banc
     {
         await using var api = CriarApi();
 
-        var resposta = await api.CreateClient().GetAsync("/exames/inexistente");
+        var resposta = await api.CriarClienteAutenticado().GetAsync("/exames/inexistente");
 
         Assert.Equal(404, (int)resposta.StatusCode);
         Assert.Equal("application/problem+json", resposta.Content.Headers.ContentType?.MediaType);
@@ -161,7 +162,7 @@ public class ExamesEndpointTests(BancoMigradoFixture banco) : IClassFixture<Banc
         var logs = new LogsCapturados();
         await using var api = CriarApi(logs);
 
-        var resposta = await api.CreateClient().GetAsync("/exames/exame_corrompido");
+        var resposta = await api.CriarClienteAutenticado().GetAsync("/exames/exame_corrompido");
 
         Assert.Equal(500, (int)resposta.StatusCode);
         Assert.Equal("application/problem+json", resposta.Content.Headers.ContentType?.MediaType);

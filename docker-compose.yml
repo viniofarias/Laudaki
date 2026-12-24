@@ -5,6 +5,8 @@ services:
       - "3000:3000"
     environment:
       API_URL: http://api:8080
+      # O ambiente local não tem HTTPS; sem isto o navegador recusaria o cookie fora do localhost.
+      COOKIE_SEGURO: "false"
     depends_on:
       - api
 
@@ -15,6 +17,10 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__Laudaki: "Host=postgres;Port=5432;Database=${POSTGRES_DB:?defina no .env};Username=${POSTGRES_USER:?defina no .env};Password=${POSTGRES_PASSWORD:?defina no .env};GSS Encryption Mode=Disable"
+      Jwt__Chave: ${JWT_CHAVE:?defina no .env}
+      UsuarioDesenvolvimento__Email: ${DEV_USUARIO_EMAIL:?defina no .env}
+      UsuarioDesenvolvimento__Senha: ${DEV_USUARIO_SENHA:?defina no .env}
+      UsuarioDesenvolvimento__Nome: ${DEV_USUARIO_NOME:?defina no .env}
     depends_on:
       postgres:
         condition: service_healthy

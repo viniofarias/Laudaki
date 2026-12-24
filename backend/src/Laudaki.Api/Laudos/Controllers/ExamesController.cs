@@ -1,10 +1,12 @@
 using Laudaki.Api.Laudos.Dtos;
 using Laudaki.Api.Laudos.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Laudaki.Api.Laudos.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("exames")]
 public class ExamesController(IExamesService servico) : ControllerBase
 {
