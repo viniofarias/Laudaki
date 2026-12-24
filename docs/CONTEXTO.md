@@ -65,6 +65,10 @@ Após finalizar o exame, o usuário poderá:
 
 Na tela do laudo, o item "Informações", no topo do menu lateral, reúne nome do paciente, data de nascimento e data do exame (preenchida com o dia atual). Os três são obrigatórios para salvar e não entram no texto do editor; aparecerão no cabeçalho do PDF. Marcações não preenchidas não impedem salvar, mas impedem exportar. O laudo não tem situação, então não há botão "Finalizar".
 
+A consulta fica na tela "Laudos", que lista número, paciente, data de nascimento, data do exame e tipo de exame.
+
+**Navegação:** um botão no cabeçalho, junto ao nome do usuário, abre uma barra lateral com "Início", "Laudos" e "Sair". "Meu perfil" e "Configurações" aparecem desabilitados, como "Em breve": não têm tela nem rota. Na tela do laudo, sair pela barra pede confirmação.
+
 ## 3. Escopo funcional
 
 ### 3.1. Requisitos centrais
@@ -225,7 +229,7 @@ O projeto deverá possuir dois ambientes distintos:
 - Senha com o `PasswordHasher` do ASP.NET, sem o Identity completo.
 - Protegidos: as telas de exames e os endpoints `/exames` e `/laudos`. `/health` e o login ficam abertos.
 - A falha de login tem a mesma mensagem para e-mail inexistente, senha errada e usuário inativo.
-- O cabeçalho mostra o nome do usuário e o botão "Sair".
+- O cabeçalho mostra o nome do usuário; o "Sair" fica na barra lateral.
 - Não há cadastro nem recuperação de senha pelo sistema.
 - Antes da produção é obrigatório limitar as tentativas de login e definir como criar usuários.
 
