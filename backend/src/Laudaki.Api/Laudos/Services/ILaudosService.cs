@@ -18,4 +18,7 @@ public interface ILaudosService
 
     // Gerado a cada chamada a partir do que está salvo. `null` como acima.
     Task<ResultadoPdf?> GerarPdfAsync(long numero, Guid usuarioId);
+
+    // Definitiva, também para laudo exportado. Falso se o usuário não tem laudo com esse número.
+    Task<bool> ExcluirAsync(long numero, Guid usuarioId);
 }

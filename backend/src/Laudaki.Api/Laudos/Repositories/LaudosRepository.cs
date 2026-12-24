@@ -61,6 +61,13 @@ public class LaudosRepository(LaudakiDbContext contexto) : ILaudosRepository
 
     public void Adicionar(Laudo laudo) => contexto.Laudos.Add(laudo);
 
+    public Task<bool> ExisteAsync(long id, Guid usuarioId) =>
+        contexto.Laudos.AnyAsync(l => l.Id == id && l.UsuarioId == usuarioId);
+
+    // Um único comando, sem ler o laudo: uma exportação simultânea não impede a exclusão.
+    public async Task<bool> ExcluirAsync(long id, Guid usuarioId) =>
+        await contexto.Laudos.Where(l => l.Id == id && l.UsuarioId == usuarioId).ExecuteDeleteAsync() > 0;
+
     public async Task<bool> SalvarAsync()
     {
         try

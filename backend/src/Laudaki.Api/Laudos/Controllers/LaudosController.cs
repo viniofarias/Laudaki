@@ -75,6 +75,17 @@ public class LaudosController(ILaudosService servico) : ControllerBase
         return Responder(await servico.ExportarAsync(numero, dados, usuarioId));
     }
 
+    [HttpDelete("{numero:long}")]
+    public async Task<IActionResult> Excluir(long numero)
+    {
+        if (UsuarioDoToken() is not { } usuarioId)
+        {
+            return Unauthorized();
+        }
+
+        return await servico.ExcluirAsync(numero, usuarioId) ? NoContent() : NotFound();
+    }
+
     // Só de laudo exportado: um rascunho não pode circular como PDF final.
     [HttpGet("{numero:long}/pdf")]
     public async Task<IActionResult> BaixarPdf(long numero)

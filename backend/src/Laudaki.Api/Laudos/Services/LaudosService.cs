@@ -156,6 +156,8 @@ public class LaudosService(ILaudosRepository laudos, ITiposExameRepository tipos
             ?? throw new InvalidOperationException($"O PDF do laudo {numero} não pôde ser gerado."));
     }
 
+    public Task<bool> ExcluirAsync(long numero, Guid usuarioId) => laudos.ExcluirAsync(numero, usuarioId);
+
     private static ResultadoSalvamento? RecusarAlteracao(Laudo laudo, SalvarLaudoDto dados)
     {
         if (laudo.ExportadoEm is not null)
@@ -183,8 +185,16 @@ public class LaudosService(ILaudosRepository laudos, ITiposExameRepository tipos
         return null;
     }
 
-    private async Task<ResultadoSalvamento> GravarAsync(Laudo laudo) =>
-        await laudos.SalvarAsync() ? new ResultadoSalvamento(laudo.Id, []) : JaExportado();
+    // `null` se o laudo foi excluído por outra requisição depois de lido.
+    private async Task<ResultadoSalvamento?> GravarAsync(Laudo laudo)
+    {
+        if (await laudos.SalvarAsync())
+        {
+            return new ResultadoSalvamento(laudo.Id, []);
+        }
+
+        return await laudos.ExisteAsync(laudo.Id, laudo.UsuarioId) ? JaExportado() : null;
+    }
 
     private static ResultadoSalvamento JaExportado() => new(0, [], JaExportado: true);
 
