@@ -66,7 +66,7 @@ Um registro por tipo de exame.
 - Edição por hidratação do formulário (funcionalidade futura): reabrir o laudo restaura o formulário a partir do `preenchimento`, e o texto é gerado de novo. Alterações manuais feitas no texto se perdem, e o sistema avisa o usuário antes.
 - Laudo desatualizado é aquele cuja `versao_template` difere da `versao` atual do seu tipo de exame. Ele não é reaberto por hidratação: só pode ser visualizado e ter o texto editado manualmente.
 - O usuário pode excluir os próprios laudos, com confirmação. A exclusão é definitiva e remove o registro.
-- A lista de laudos é paginada, dos mais recentes para os mais antigos, com 20 laudos por página. Vale também para os resultados de busca.
+- A lista de laudos é paginada, dos mais recentes para os mais antigos pela última alteração (`atualizado_em`; no empate, maior número primeiro), com 20 laudos por página. Vale também para os resultados de busca.
 - O PDF é gerado sob demanda a partir dos dados do laudo e não é armazenado. Por enquanto não leva assinatura nem CRM.
 
 ### 3.2. Templates

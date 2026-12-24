@@ -13,6 +13,9 @@ public class LaudakiDbContext(DbContextOptions<LaudakiDbContext> options) : DbCo
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        // Busca de laudos pelo nome do paciente sem diferenciar acentos.
+        modelBuilder.HasPostgresExtension("unaccent");
+
         modelBuilder.Entity<TipoExame>(e =>
         {
             e.ToTable("tipos_exame");

@@ -4,8 +4,35 @@ using Laudaki.Api.Laudos.Repositories;
 
 namespace Laudaki.Api.Laudos.Services;
 
-public class LaudosService(ILaudosRepository laudos, ITiposExameRepository tiposExame) : ILaudosService
+public class LaudosService(ILaudosRepository laudos, ITiposExameRepository tiposExame, IExamesService exames)
+    : ILaudosService
 {
+    public const int LaudosPorPagina = 20;
+
+    public async Task<ResultadoBusca> BuscarAsync(BuscaLaudosDto busca, Guid usuarioId)
+    {
+        var erros = ValidacaoBuscaLaudos.Validar(busca);
+        if (erros.Count > 0)
+        {
+            return new ResultadoBusca(null, erros);
+        }
+
+        var (encontrados, total) = await laudos.ListarAsync(busca, usuarioId, LaudosPorPagina);
+        // O nome do exame só existe dentro do template.
+        var nomes = (await exames.ListarAsync()).ToDictionary(e => e.Identificador, e => e.Nome);
+        var listados = encontrados.Select(l => new LaudoListadoDto
+        {
+            Numero = l.Id,
+            NomePaciente = l.NomePaciente,
+            DataNascimento = l.DataNascimento,
+            DataExame = l.DataExame,
+            TipoExame = nomes[l.IdentificadorExame],
+            AtualizadoEm = l.AtualizadoEm,
+        }).ToList();
+        var totalPaginas = (int)Math.Ceiling(total / (double)LaudosPorPagina);
+        return new ResultadoBusca(new PaginaLaudosDto(listados, total, totalPaginas), []);
+    }
+
     public async Task<ResultadoSalvamento> CriarAsync(SalvarLaudoDto dados, Guid usuarioId)
     {
         var erros = ValidacaoLaudo.Validar(dados);

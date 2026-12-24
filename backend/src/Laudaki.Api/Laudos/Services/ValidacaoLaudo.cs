@@ -7,7 +7,7 @@ namespace Laudaki.Api.Laudos.Services;
 // Tudo o que não depende do banco. As mensagens nunca repetem o valor recebido: são dados de paciente.
 public static partial class ValidacaoLaudo
 {
-    private const int TamanhoMaximoNome = 200;
+    public const int TamanhoMaximoNome = 200;
     private const int TamanhoMaximoConteudo = 200_000;
     private const int TamanhoMaximoPreenchimento = 100_000;
 

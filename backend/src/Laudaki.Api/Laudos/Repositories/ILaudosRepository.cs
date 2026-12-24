@@ -1,3 +1,4 @@
+using Laudaki.Api.Laudos.Dtos;
 using Laudaki.Api.Laudos.Entities;
 
 namespace Laudaki.Api.Laudos.Repositories;
@@ -5,6 +6,9 @@ namespace Laudaki.Api.Laudos.Repositories;
 public interface ILaudosRepository
 {
     Task<Laudo?> BuscarAsync(long id, Guid usuarioId);
+
+    // Dos alterados mais recentemente para os mais antigos. O total considera os filtros, e não a página.
+    Task<(List<LaudoResumido> Laudos, int Total)> ListarAsync(BuscaLaudosDto busca, Guid usuarioId, int porPagina);
     void Adicionar(Laudo laudo);
     Task SalvarAsync();
 }

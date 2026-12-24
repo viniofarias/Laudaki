@@ -14,6 +14,19 @@ public class LaudosController(ILaudosService servico) : ControllerBase
 {
     private const int TamanhoMaximoRequisicao = 1024 * 1024;
 
+    // POST, e não GET: os filtros são dados de paciente e não podem ir no endereço.
+    [HttpPost("busca")]
+    public async Task<ActionResult<PaginaLaudosDto>> Buscar(BuscaLaudosDto busca)
+    {
+        if (UsuarioDoToken() is not { } usuarioId)
+        {
+            return Unauthorized();
+        }
+
+        var resultado = await servico.BuscarAsync(busca, usuarioId);
+        return resultado.Pagina is null ? DadosInvalidos(resultado.Erros) : resultado.Pagina;
+    }
+
     [HttpPost]
     public async Task<ActionResult<LaudoSalvoDto>> Criar(SalvarLaudoDto dados)
     {
