@@ -74,6 +74,7 @@ Os testes são a proteção contra regressões e a forma de validar o seu trabal
 - TypeScript com tipagem estrita. Evite `any` e asserções que apenas silenciam o compilador.
 - Comente só o porquê, quando não for óbvio.
 - Padrões de projeto entram apenas quando resolvem um problema presente, nunca por convenção.
+- Ações que gravam ou excluem dados no banco pedem confirmação em modal e mostram o resultado, sucesso ou erro, também em modal.
 - Em tarefas de frontend, siga a skill `vercel-react-best-practices`.
 
 ## 8. Proibições

@@ -57,7 +57,7 @@ Um registro por tipo de exame.
 - O laudo pertence ao usuário que o criou. Toda leitura e toda busca é restrita a ele.
 - O número sequencial identifica o laudo, mas não autoriza o acesso a ele.
 - `conteudo` guarda o texto inteiro do editor, com a formatação e as edições manuais, sem HTML. A Análise e a Opinião não são separadas em colunas. O `preenchimento` permite reconstruir o formulário e o laudo ao editar.
-- O `preenchimento` guarda as escolhas do usuário por estrutura anatômica e campo, com os mesmos identificadores do template e a mesma forma das entradas do motor. Reconstruir é reaplicar essas escolhas ao motor, sobre o template. O que não está no `preenchimento` fica na opção normal do template.
+- O `preenchimento` guarda as escolhas do usuário por estrutura anatômica e campo, com os mesmos identificadores do template e a mesma forma das entradas do motor. Reconstruir é reaplicar essas escolhas ao motor, sobre o template. O que não está no `preenchimento` fica na opção normal do template. Formato: objeto `estrutura → campo → { opcoes, placeholders }`, só com os campos que diferem da opção padrão.
 - Dados do paciente: somente nome e data de nascimento. Sexo e médico solicitante não entram.
 - Nome do paciente, data de nascimento e data do exame são obrigatórios para salvar.
 - O primeiro "Salvar" cria o laudo; os seguintes, na mesma tela, atualizam o mesmo registro.
