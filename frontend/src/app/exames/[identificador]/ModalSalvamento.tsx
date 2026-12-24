@@ -35,7 +35,7 @@ interface Props {
 
 // Os botões somem durante o envio; o foco vai para o título, que também é lido em voz alta.
 // Fora do componente para ter identidade estável: roda só ao montar.
-function focar(titulo: HTMLElement | null) {
+export function focar(titulo: HTMLElement | null) {
   titulo?.focus();
 }
 
@@ -157,7 +157,7 @@ function tituloDoErro({ acao, erro }: { acao: Acao; erro: ErroSalvamento }): str
   return acao === "exportar" ? "Laudo não exportado" : "Laudo não salvo";
 }
 
-function Titulo({ id, children }: { id: string; children: ReactNode }) {
+export function Titulo({ id, children }: { id: string; children: ReactNode }) {
   return (
     <h2 id={id} className={estilos.tituloModal}>
       {children}
@@ -173,7 +173,7 @@ interface PropsResultado {
   children: ReactNode;
 }
 
-function Resultado({ id, tipo, titulo, aoFechar, children }: PropsResultado) {
+export function Resultado({ id, tipo, titulo, aoFechar, children }: PropsResultado) {
   return (
     <div data-resultado={tipo}>
       <Titulo id={id}>{titulo}</Titulo>

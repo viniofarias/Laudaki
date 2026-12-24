@@ -38,6 +38,9 @@ export interface PaginaLaudos {
 
 export type ResultadoConsulta = PaginaLaudos | typeof NAO_AUTENTICADO | null;
 
+// `null` indica falha: não se sabe se o laudo foi excluído.
+export type ResultadoExclusao = "excluido" | "inexistente" | typeof NAO_AUTENTICADO | null;
+
 // `null` indica falha. Os filtros são dados de paciente: vão no corpo, e nunca para o log.
 export async function consultarLaudos(
   filtros: Filtros,

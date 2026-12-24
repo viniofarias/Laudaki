@@ -4,13 +4,21 @@ import { Activity } from "react";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NAO_AUTENTICADO } from "../exames/exames";
-import { SEM_FILTROS, type Filtros, type PaginaLaudos, type ResultadoConsulta } from "./laudos";
+import { simularDialogo } from "../dialogoDeTeste";
+import {
+  SEM_FILTROS,
+  type Filtros,
+  type PaginaLaudos,
+  type ResultadoConsulta,
+  type ResultadoExclusao,
+} from "./laudos";
 import { ListaLaudos } from "./ListaLaudos";
 
 const buscarLaudos = vi.hoisted(() =>
   vi.fn<(filtros: Filtros, pagina: number) => Promise<ResultadoConsulta>>(),
 );
-vi.mock("./acoes", () => ({ buscarLaudos }));
+const excluirLaudo = vi.hoisted(() => vi.fn<(numero: number) => Promise<ResultadoExclusao>>());
+vi.mock("./acoes", () => ({ buscarLaudos, excluirLaudo }));
 const router = vi.hoisted(() => ({ refresh: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
 
@@ -46,6 +54,7 @@ afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
   buscarLaudos.mockReset();
+  excluirLaudo.mockReset();
   router.refresh.mockReset();
 });
 
@@ -60,7 +69,7 @@ describe("ListaLaudos", () => {
       "15/01/2026",
       "Abdome Total",
       "15/01/2026 às 22:30",
-      "Editar",
+      "EditarExcluir",
     ]);
   });
 
@@ -215,5 +224,146 @@ describe("ListaLaudos", () => {
     expect(screen.queryByText("Buscado")).toBeNull();
     expect(screen.getByText("Recém-salvo")).toBeTruthy();
     expect(screen.getByLabelText<HTMLInputElement>("Nome do paciente").value).toBe("");
+  });
+});
+
+describe("exclusão pela lista", () => {
+  const modal = () => screen.queryByRole("dialog");
+  const abrirExclusao = () => clicar("Excluir laudo 7");
+  const exportado = (): PaginaLaudos => {
+    const { laudos, ...resto } = pagina("Paciente Fictício");
+    return { ...resto, laudos: [{ ...laudos[0], exportado: true }] };
+  };
+
+  beforeEach(simularDialogo);
+
+  it("pede confirmação com os dados do laudo, e cancelar ou Esc não exclui", async () => {
+    render(<ListaLaudos inicial={pagina("Paciente Fictício")} />);
+    await abrirExclusao();
+    const texto = modal()?.textContent;
+    expect(texto).toContain("Excluir o laudo nº 7?");
+    expect(texto).toContain("Paciente Fictício");
+    expect(texto).toContain("15/01/2026");
+    expect(texto).toContain("A exclusão é definitiva");
+    expect(texto).not.toContain("PDF");
+
+    await clicar("Cancelar");
+    expect(modal()).toBeNull();
+
+    await abrirExclusao();
+    await act(async () => (modal() as HTMLDialogElement).close());
+    expect(modal()).toBeNull();
+    expect(excluirLaudo).not.toHaveBeenCalled();
+    expect(buscarLaudos).not.toHaveBeenCalled();
+  });
+
+  it("de um laudo exportado, avisa que o PDF não poderá mais ser aberto", async () => {
+    render(<ListaLaudos inicial={exportado()} />);
+    await abrirExclusao();
+    expect(modal()?.textContent).toContain("o PDF não poderá mais ser aberto");
+  });
+
+  it("não fecha nem reenvia enquanto exclui", async () => {
+    let responder: (resultado: ResultadoExclusao) => void = () => {};
+    excluirLaudo.mockReturnValue(new Promise((resolver) => (responder = resolver)));
+    buscarLaudos.mockResolvedValue(VAZIA);
+    render(<ListaLaudos inicial={pagina("Inicial")} />);
+    await abrirExclusao();
+    await clicar("Excluir");
+
+    await act(async () => (modal() as HTMLDialogElement).close());
+    expect(modal()?.textContent).toBe("Excluindo...");
+    expect(modal()?.hasAttribute("open")).toBe(true);
+
+    await act(async () => responder("excluido"));
+    expect(excluirLaudo).toHaveBeenCalledOnce();
+  });
+
+  it("exclui, avisa e recarrega com os filtros aplicados, e não com os digitados", async () => {
+    render(<ListaLaudos inicial={pagina("Inicial")} />);
+    buscarLaudos.mockResolvedValue(pagina("Encontrado", 45));
+    preencher("Nome do paciente", "aplicado");
+    await clicar("Buscar");
+    await clicar("Próxima");
+    preencher("Nome do paciente", "digitando");
+
+    excluirLaudo.mockResolvedValue("excluido");
+    buscarLaudos.mockResolvedValue(pagina("Restante", 44));
+    await abrirExclusao();
+    await clicar("Excluir");
+
+    expect(excluirLaudo.mock.calls).toEqual([[7]]);
+    expect(screen.getByRole("alert").textContent).toBe("Laudo nº 7 excluído.");
+    expect(buscarLaudos).toHaveBeenCalledTimes(3);
+    expect(buscarLaudos).toHaveBeenLastCalledWith({ ...SEM_FILTROS, nomePaciente: "aplicado" }, 2);
+    expect(screen.getByText("Restante")).toBeTruthy();
+    expect(screen.getByLabelText<HTMLInputElement>("Nome do paciente").value).toBe("digitando");
+
+    await clicar("Fechar");
+    expect(modal()).toBeNull();
+  });
+
+  it("mostra a página anterior quando a atual fica vazia", async () => {
+    render(<ListaLaudos inicial={pagina("Inicial", 21)} />);
+    buscarLaudos.mockResolvedValueOnce(pagina("Último", 21));
+    await clicar("Próxima");
+
+    excluirLaudo.mockResolvedValue("excluido");
+    buscarLaudos.mockResolvedValueOnce({ laudos: [], total: 20, totalPaginas: 1 });
+    buscarLaudos.mockResolvedValueOnce(pagina("Anterior ao excluído", 20));
+    await abrirExclusao();
+    await clicar("Excluir");
+
+    expect(buscarLaudos.mock.calls.slice(1)).toEqual([
+      [SEM_FILTROS, 2],
+      [SEM_FILTROS, 1],
+    ]);
+    expect(screen.getByText("Anterior ao excluído")).toBeTruthy();
+    expect(screen.getByText("Página 1 de 1")).toBeTruthy();
+  });
+
+  it("ao excluir o único laudo, mostra a lista vazia", async () => {
+    render(<ListaLaudos inicial={pagina("Inicial")} />);
+    excluirLaudo.mockResolvedValue("excluido");
+    buscarLaudos.mockResolvedValue(VAZIA);
+    await abrirExclusao();
+    await clicar("Excluir");
+    expect(buscarLaudos).toHaveBeenCalledOnce();
+    expect(situacao()).toBe("Você ainda não tem laudos salvos.");
+  });
+
+  it("de um laudo que não existe mais, mostra o erro e recarrega a lista", async () => {
+    render(<ListaLaudos inicial={pagina("Inicial")} />);
+    excluirLaudo.mockResolvedValue("inexistente");
+    buscarLaudos.mockResolvedValue(VAZIA);
+    await abrirExclusao();
+    await clicar("Excluir");
+    expect(modal()?.textContent).toContain("Laudo não excluído");
+    expect(screen.getByRole("alert").textContent).toContain("não foi encontrado");
+    expect(buscarLaudos).toHaveBeenCalledOnce();
+  });
+
+  it("na falha, mostra o erro e mantém a lista", async () => {
+    render(<ListaLaudos inicial={pagina("Inicial")} />);
+    excluirLaudo.mockRejectedValue(new TypeError("Failed to fetch"));
+    await abrirExclusao();
+    await clicar("Excluir");
+    expect(screen.getByRole("alert").textContent).toContain("Não foi possível confirmar a exclusão");
+    await clicar("Fechar");
+    expect(screen.getByText("Inicial")).toBeTruthy();
+    expect(buscarLaudos).not.toHaveBeenCalled();
+  });
+
+  it("com a sessão expirada, avisa e, ao fechar, recarrega a página, que leva ao login", async () => {
+    const reload = vi.fn();
+    vi.stubGlobal("location", { reload });
+    render(<ListaLaudos inicial={pagina("Inicial")} />);
+    excluirLaudo.mockResolvedValue(NAO_AUTENTICADO);
+    await abrirExclusao();
+    await clicar("Excluir");
+    expect(screen.getByRole("alert").textContent).toContain("Sua sessão expirou");
+    expect(reload).not.toHaveBeenCalled();
+    await clicar("Fechar");
+    expect(reload).toHaveBeenCalledOnce();
   });
 });

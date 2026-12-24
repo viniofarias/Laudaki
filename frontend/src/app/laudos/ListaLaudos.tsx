@@ -26,6 +26,7 @@ import {
   type PaginaLaudos,
   type ResultadoConsulta,
 } from "./laudos";
+import { ModalExclusao } from "./ModalExclusao";
 import { caminhoPdf } from "./pdf";
 import estilos from "./laudos.module.css";
 
@@ -60,6 +61,8 @@ function Lista({ inicial }: Props) {
     pagina: number;
     resultado: PaginaLaudos | null;
   } | null>(null);
+  // `null` é a modal de exclusão fechada.
+  const [aExcluir, setAExcluir] = useState<LaudoListado | null>(null);
   const [carregando, iniciar] = useTransition();
   const { aplicados, pagina, resultado } = consulta ?? {
     aplicados: SEM_FILTROS,
@@ -70,8 +73,14 @@ function Lista({ inicial }: Props) {
   function buscar(novos: Filtros, novaPagina: number) {
     iniciar(async () => {
       let novo: ResultadoConsulta;
+      let paginaExibida = novaPagina;
       try {
         novo = await buscarLaudos(novos, novaPagina);
+        // A página deixou de existir depois de uma exclusão: mostra a última que restou.
+        if (novo !== null && novo !== NAO_AUTENTICADO && novo.total > 0 && novo.totalPaginas < novaPagina) {
+          paginaExibida = novo.totalPaginas;
+          novo = await buscarLaudos(novos, paginaExibida);
+        }
       } catch {
         // O servidor do Next não respondeu.
         novo = null;
@@ -81,7 +90,7 @@ function Lista({ inicial }: Props) {
         window.location.reload();
         return;
       }
-      setConsulta({ aplicados: novos, pagina: novaPagina, resultado: novo });
+      setConsulta({ aplicados: novos, pagina: paginaExibida, resultado: novo });
     });
   }
 
@@ -150,7 +159,7 @@ function Lista({ inicial }: Props) {
       ) : null}
       {resultado !== null && resultado.total > 0 ? (
         <div aria-busy={carregando} className={estilos.resultado}>
-          <Tabela laudos={resultado.laudos} />
+          <Tabela laudos={resultado.laudos} carregando={carregando} aoExcluir={setAExcluir} />
           <nav aria-label="Páginas de laudos" className={estilos.paginacao}>
             <button
               type="button"
@@ -173,6 +182,13 @@ function Lista({ inicial }: Props) {
             </button>
           </nav>
         </div>
+      ) : null}
+      {aExcluir ? (
+        <ModalExclusao
+          laudo={aExcluir}
+          aoSairDaLista={() => buscar(aplicados, pagina)}
+          aoFechar={() => setAExcluir(null)}
+        />
       ) : null}
     </>
   );
@@ -229,7 +245,13 @@ function Campo({ rotulo, tipo, largura, valor, aoMudar }: PropsCampo) {
   );
 }
 
-function Tabela({ laudos }: { laudos: LaudoListado[] }) {
+interface PropsTabela {
+  laudos: LaudoListado[];
+  carregando: boolean;
+  aoExcluir: (laudo: LaudoListado) => void;
+}
+
+function Tabela({ laudos, carregando, aoExcluir }: PropsTabela) {
   return (
     // Focável para rolar pelo teclado em telas estreitas.
     <div
@@ -285,6 +307,15 @@ function Tabela({ laudos }: { laudos: LaudoListado[] }) {
                     Editar
                   </Link>
                 )}
+                <button
+                  type="button"
+                  aria-label={`Excluir laudo ${laudo.numero}`}
+                  className={`btn btn-sm btn-outline-danger ${estilos.botaoExcluir}`}
+                  disabled={carregando}
+                  onClick={() => aoExcluir(laudo)}
+                >
+                  Excluir
+                </button>
               </td>
             </tr>
           ))}
