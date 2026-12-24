@@ -37,6 +37,7 @@ Um registro por tipo de exame.
 | `data_exame` | data | |
 | `preenchimento` | jsonb | Escolhas feitas no formulário (ver 3.1) |
 | `conteudo` | jsonb | Conteúdo inteiro do editor, no formato do Quill (Delta), como foi salvo |
+| `exportado_em` | data e hora | Vazio até a exportação em PDF. Preenchido, o laudo não pode mais ser alterado |
 | `criado_em`, `atualizado_em` | data e hora | |
 
 ### 2.3. `usuarios`
@@ -62,12 +63,13 @@ Um registro por tipo de exame.
 - Nome do paciente, data de nascimento e data do exame são obrigatórios para salvar.
 - O primeiro "Salvar" cria o laudo; os seguintes, na mesma tela, atualizam o mesmo registro.
 - "Salvar" aceita marcações `{nome}` não preenchidas. "Salvar e Exportar PDF" bloqueia e lista o que falta.
-- Há duas ações de gravação: "Salvar" e "Salvar e Exportar PDF". O laudo não tem situação (rascunho ou finalizado) e pode ser editado depois de salvo.
+- Há duas ações de gravação: "Salvar" e "Salvar e Exportar PDF". O laudo pode ser editado depois de salvo, até ser exportado.
+- Exportar é definitivo: exige confirmação, salva o laudo e registra `exportado_em`. A API recusa qualquer alteração em laudo exportado, que só pode ser visualizado em PDF.
 - Abrir um laudo salvo na tela do laudo restaura as "Informações", o formulário a partir do `preenchimento` e o editor a partir do `conteudo`, com as edições manuais. O texto não é gerado de novo na abertura; uma alteração posterior no formulário substitui só os parágrafos da estrutura alterada. "Salvar" atualiza o mesmo registro.
 - Laudo desatualizado é aquele cuja `versao_template` difere da `versao` atual do seu tipo de exame. O banco guarda só a versão atual do template, então o formulário não é restaurado: o laudo abre com o texto editável e uma explicação no lugar dos campos de parâmetros.
 - O usuário pode excluir os próprios laudos, com confirmação. A exclusão é definitiva e remove o registro.
 - A lista de laudos é paginada, dos mais recentes para os mais antigos pela última alteração (`atualizado_em`; no empate, maior número primeiro), com 20 laudos por página. Vale também para os resultados de busca.
-- O PDF é gerado sob demanda a partir dos dados do laudo e não é armazenado. Por enquanto não leva assinatura nem CRM.
+- O PDF é gerado no backend, com QuestPDF (licença Community), a partir dos dados salvos, e não é armazenado. Traz o número do laudo, nome e data de nascimento do paciente, data do exame e o texto com a formatação. O nome do arquivo é `laudo-{numero}.pdf`, sem dados do paciente. Por enquanto não leva assinatura nem CRM.
 
 ### 3.2. Templates
 
