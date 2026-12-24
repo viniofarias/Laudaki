@@ -1,5 +1,7 @@
 import type { Op } from "quill";
 import type { Laudo } from "../../../motor/motor";
+import { nomesNosTextos } from "../../../motor/placeholders";
+import type { Template } from "../../../motor/tipos";
 
 // Marca de bloco que diz a que trecho do laudo a linha pertence (ver quill.ts).
 type Secao = "analise" | "opiniao";
@@ -71,6 +73,27 @@ function lerLinhas(ops: Op[]): LinhaDoEditor[] {
     }
   }
   return linhas;
+}
+
+export interface Pendencia {
+  local: string;
+  marcacoes: string[];
+}
+
+// Marcações `{nome}` ainda no texto, agrupadas por estrutura, na ordem do laudo.
+export function marcacoesPendentes(ops: Op[], template: Template): Pendencia[] {
+  const textos = new Map<string, string[]>();
+  for (const { texto, trecho } of lerLinhas(ops)) {
+    const estrutura = trecho?.split(":")[1];
+    const local =
+      template.estruturas_anatomicas.find((e) => e.identificador === estrutura)?.nome ??
+      "Outros trechos";
+    textos.set(local, [...(textos.get(local) ?? []), texto]);
+  }
+  return [...textos].flatMap(([local, linhas]) => {
+    const marcacoes = [...nomesNosTextos(linhas)].map((nome) => `{${nome}}`);
+    return marcacoes.length > 0 ? [{ local, marcacoes }] : [];
+  });
 }
 
 // Índice da linha em que um trecho ausente do editor deve entrar.

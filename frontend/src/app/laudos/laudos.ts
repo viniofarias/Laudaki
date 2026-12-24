@@ -1,5 +1,8 @@
 import { NAO_AUTENTICADO } from "../exames/exames";
 
+// Número do laudo no endereço. Até 15 dígitos, ele cabe sem perda no JavaScript.
+export const FORMATO_NUMERO = /^[1-9]\d{0,14}$/;
+
 // Como estão nos campos da tela: vazio não filtra; datas em AAAA-MM-DD.
 export interface Filtros {
   numero: string;
@@ -23,6 +26,7 @@ export interface LaudoListado {
   tipoExame: string;
   // Instante em UTC.
   atualizadoEm: string;
+  exportado: boolean;
 }
 
 // Resposta de POST /laudos/busca.

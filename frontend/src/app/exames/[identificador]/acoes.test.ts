@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { criarToken, segundosAPartirDeAgora } from "../../../acesso/tokenDeTeste";
-import { salvarLaudo } from "./acoes";
+import { exportarLaudo, salvarLaudo } from "./acoes";
 import type { DadosLaudo } from "./salvamento";
 
 const cookie = vi.hoisted(() => ({ valor: undefined as string | undefined }));
@@ -68,6 +68,7 @@ describe("salvarLaudo", () => {
     [400, "recusado"],
     [401, "sessao_expirada"],
     [404, "inexistente"],
+    [409, "exportado"],
     [413, "recusado"],
     [500, "falha"],
   ])("traduz o status %i da API em '%s'", async (status, erro) => {
@@ -103,4 +104,21 @@ describe("salvarLaudo", () => {
       expect(fetchSimulado).not.toHaveBeenCalled();
     },
   );
+
+  it("exporta com os dados no corpo e só o número no endereço", async () => {
+    responder(200, { numero: 12 });
+    await expect(exportarLaudo(12, DADOS)).resolves.toEqual({ numero: 12 });
+    const [url, opcoes] = fetchSimulado.mock.calls[0];
+    expect(url).toBe("http://api.teste/laudos/12/exportacao");
+    expect(opcoes?.method).toBe("POST");
+    expect(JSON.parse(String(opcoes?.body))).toEqual(DADOS);
+
+    responder(409);
+    await expect(exportarLaudo(12, DADOS)).resolves.toEqual({ erro: "exportado" });
+    fetchSimulado.mockReset();
+    await expect(exportarLaudo("1/.." as unknown as number, DADOS)).resolves.toEqual({
+      erro: "inexistente",
+    });
+    expect(fetchSimulado).not.toHaveBeenCalled();
+  });
 });

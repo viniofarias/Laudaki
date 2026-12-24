@@ -26,6 +26,7 @@ import {
   type PaginaLaudos,
   type ResultadoConsulta,
 } from "./laudos";
+import { caminhoPdf } from "./pdf";
 import estilos from "./laudos.module.css";
 
 interface Props {
@@ -252,7 +253,10 @@ function Tabela({ laudos }: { laudos: LaudoListado[] }) {
         <tbody>
           {laudos.map((laudo) => (
             <tr key={laudo.numero}>
-              <td>{laudo.numero}</td>
+              <td>
+                {laudo.numero}
+                {laudo.exportado ? <span className={estilos.etiqueta}>Exportado</span> : null}
+              </td>
               <td className={estilos.texto}>{laudo.nomePaciente}</td>
               <td>{formatarData(laudo.dataNascimento)}</td>
               <td>{formatarData(laudo.dataExame)}</td>
@@ -262,13 +266,25 @@ function Tabela({ laudos }: { laudos: LaudoListado[] }) {
               </td>
               <td>
                 {/* O link cobre a linha inteira (via ::after). */}
-                <Link
-                  href={`/laudos/${laudo.numero}`}
-                  aria-label={`Editar laudo ${laudo.numero}`}
-                  className={`btn btn-sm ${estilos.botaoSecundario} ${estilos.linkLaudo}`}
-                >
-                  Editar
-                </Link>
+                {laudo.exportado ? (
+                  <a
+                    href={caminhoPdf(laudo.numero)}
+                    target="_blank"
+                    rel="noopener"
+                    aria-label={`Visualizar o PDF do laudo ${laudo.numero} em nova aba`}
+                    className={`btn btn-sm ${estilos.botaoSecundario} ${estilos.linkLaudo}`}
+                  >
+                    Visualizar
+                  </a>
+                ) : (
+                  <Link
+                    href={`/laudos/${laudo.numero}`}
+                    aria-label={`Editar laudo ${laudo.numero}`}
+                    className={`btn btn-sm ${estilos.botaoSecundario} ${estilos.linkLaudo}`}
+                  >
+                    Editar
+                  </Link>
+                )}
               </td>
             </tr>
           ))}

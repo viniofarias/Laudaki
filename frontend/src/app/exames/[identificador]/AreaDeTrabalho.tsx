@@ -7,12 +7,13 @@ import { aplicarEntrada, criarLaudo } from "../../../motor/motor";
 import type { EntradaMotor, Template } from "../../../motor/tipos";
 import estilosCabecalho from "../exames.module.css";
 import { MolduraCabecalho } from "../MolduraCabecalho";
-import { salvarLaudo } from "./acoes";
-import { montarConteudo } from "./conteudo";
+import { baixarPdf } from "../../laudos/pdf";
+import { exportarLaudo, salvarLaudo } from "./acoes";
+import { marcacoesPendentes, montarConteudo } from "./conteudo";
 import { regraDeDestaque } from "./destaque";
 import type { ControleEditor } from "./EditorLaudo";
 import { FormularioInformacoes } from "./FormularioInformacoes";
-import { ModalSalvamento, type EtapaSalvamento } from "./ModalSalvamento";
+import { ModalSalvamento, type Acao, type EtapaSalvamento } from "./ModalSalvamento";
 import { PainelEstruturas } from "./PainelEstruturas";
 import {
   formatarDataHora,
@@ -20,6 +21,7 @@ import {
   montarPreenchimento,
   restaurarLaudo,
   validarInformacoes,
+  type DadosLaudo,
   type Informacoes,
   type LaudoAberto,
   type ResultadoSalvamento,
@@ -44,6 +46,15 @@ interface Props {
 }
 
 const SEM_INFORMACOES: Informacoes = { nomePaciente: "", dataNascimento: "", dataExame: "" };
+
+async function tentar(envio: () => Promise<ResultadoSalvamento>): Promise<ResultadoSalvamento> {
+  try {
+    return await envio();
+  } catch {
+    // O servidor do Next não respondeu.
+    return { erro: "falha" };
+  }
+}
 
 export function AreaDeTrabalho(props: Props) {
   const [edicao, setEdicao] = useState(0);
@@ -111,40 +122,85 @@ function EdicaoLaudo({ template, versaoTemplate, usuario, aberto, carregando }: 
     if (estrutura !== null) editor?.rolarAte(estrutura);
   }
 
-  function pedirConfirmacao() {
+  function pedirConfirmacao(acao: Acao) {
+    if (!editor) return;
     setTentouSalvar(true);
     if (Object.keys(validarInformacoes(informacoes)).length > 0) {
       setSelecionada(null);
       return;
     }
-    setEtapa({ tipo: "confirmar" });
+    if (acao === "exportar") {
+      const pendencias = marcacoesPendentes(editor.lerConteudo(), template);
+      if (pendencias.length > 0) {
+        setEtapa({ tipo: "pendencias", pendencias });
+        return;
+      }
+    }
+    setEtapa({ tipo: "confirmar", acao });
+  }
+
+  function lerDados(conteudo: DadosLaudo["conteudo"]["ops"]): DadosLaudo {
+    return {
+      ...informacoes,
+      tipoExame: template.identificador,
+      versaoTemplate: aberto?.versaoTemplate ?? versaoTemplate,
+      // Sem formulário, `laudo` tem só as opções padrão: vale o que já estava gravado.
+      preenchimento: aberto && desatualizado ? aberto.preenchimento : montarPreenchimento(laudo),
+      conteudo: { ops: conteudo },
+    };
+  }
+
+  function registrarSalvamento(numero: number) {
+    const novoSalvo = { numero, quando: formatarDataHora(new Date()) };
+    setTentouSalvar(false);
+    setSalvo(novoSalvo);
+    return novoSalvo;
   }
 
   async function salvar() {
     if (!editor) return;
-    setEtapa({ tipo: "enviando" });
-    let resultado: ResultadoSalvamento;
-    try {
-      resultado = await salvarLaudo(salvo?.numero ?? null, {
-        ...informacoes,
-        tipoExame: template.identificador,
-        versaoTemplate: aberto?.versaoTemplate ?? versaoTemplate,
-        // Sem formulário, `laudo` tem só as opções padrão: vale o que já estava gravado.
-        preenchimento: aberto && desatualizado ? aberto.preenchimento : montarPreenchimento(laudo),
-        conteudo: { ops: editor.lerConteudo() },
-      });
-    } catch {
-      // O servidor do Next não respondeu.
-      resultado = { erro: "falha" };
-    }
+    setEtapa({ tipo: "enviando", acao: "salvar" });
+    const dados = lerDados(editor.lerConteudo());
+    const resultado = await tentar(() => salvarLaudo(salvo?.numero ?? null, dados));
     if ("erro" in resultado) {
-      setEtapa({ tipo: "erro", erro: resultado.erro });
+      setEtapa({ tipo: "erro", acao: "salvar", erro: resultado.erro });
       return;
     }
-    const novoSalvo = { numero: resultado.numero, quando: formatarDataHora(new Date()) };
-    setTentouSalvar(false);
-    setSalvo(novoSalvo);
-    setEtapa({ tipo: "sucesso", ...novoSalvo });
+    setEtapa({ tipo: "sucesso", ...registrarSalvamento(resultado.numero) });
+  }
+
+  async function exportar() {
+    if (!editor) return;
+    setEtapa({ tipo: "enviando", acao: "exportar" });
+    const dados = lerDados(editor.lerConteudo());
+
+    // O laudo novo é criado antes, e a tela guarda o número: se a exportação falhar, ele continua
+    // salvo e editável, e a nova tentativa não cria outro.
+    let numero = salvo?.numero;
+    let salvoAgora = false;
+    if (numero === undefined) {
+      const criado = await tentar(() => salvarLaudo(null, dados));
+      if ("erro" in criado) {
+        setEtapa({ tipo: "erro", acao: "exportar", erro: criado.erro });
+        return;
+      }
+      numero = registrarSalvamento(criado.numero).numero;
+      salvoAgora = true;
+    }
+
+    const numeroDoLaudo = numero;
+    const resultado = await tentar(() => exportarLaudo(numeroDoLaudo, dados));
+    if ("erro" in resultado) {
+      setEtapa({ tipo: "erro", acao: "exportar", erro: resultado.erro, salvoAgora });
+      return;
+    }
+    registrarSalvamento(numeroDoLaudo);
+    // Uma falha no download não desfaz a exportação: o PDF pode ser aberto depois pela lista.
+    setEtapa({
+      tipo: "exportado",
+      numero: numeroDoLaudo,
+      baixado: await baixarPdf(numeroDoLaudo),
+    });
   }
 
   const oculta = carregando !== undefined && !editor;
@@ -164,15 +220,26 @@ function EdicaoLaudo({ template, versaoTemplate, usuario, aberto, carregando }: 
             </span>
           }
           acoes={
-            <button
-              type="button"
-              className={`${estilosCabecalho.botaoCabecalho} ${estilosCabecalho.botaoSalvar}`}
-              disabled={!editor}
-              onClick={pedirConfirmacao}
-            >
-              <Image src="/icons/save.svg" alt="" width={14} height={14} />
-              Salvar
-            </button>
+            <div className={estilosCabecalho.acoes}>
+              <button
+                type="button"
+                className={`${estilosCabecalho.botaoCabecalho} ${estilosCabecalho.botaoSalvar}`}
+                disabled={!editor}
+                onClick={() => pedirConfirmacao("salvar")}
+              >
+                <Image src="/icons/save.svg" alt="" width={14} height={14} />
+                Salvar
+              </button>
+              <button
+                type="button"
+                className={`${estilosCabecalho.botaoCabecalho} ${estilosCabecalho.botaoSalvar} ${estilosCabecalho.botaoExportar}`}
+                disabled={!editor}
+                onClick={() => pedirConfirmacao("exportar")}
+              >
+                <Image src="/icons/download.svg" alt="" width={14} height={14} />
+                Salvar e Exportar PDF
+              </button>
+            </div>
           }
           usuario={usuario}
         />
@@ -210,7 +277,7 @@ function EdicaoLaudo({ template, versaoTemplate, usuario, aberto, carregando }: 
           etapa={etapa}
           numero={salvo?.numero ?? null}
           informacoes={informacoes}
-          aoConfirmar={salvar}
+          aoConfirmar={{ salvar, exportar }}
           aoFechar={() => setEtapa(null)}
         />
       ) : null}

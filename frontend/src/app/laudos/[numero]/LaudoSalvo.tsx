@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { AreaDeTrabalho } from "../../exames/[identificador]/AreaDeTrabalho";
 import { NAO_AUTENTICADO } from "../../exames/exames";
+import { caminhoPdf } from "../pdf";
 import { abrirLaudo, type ResultadoAbertura } from "./acoes";
 import { Aviso, Carregando } from "./Aviso";
 
@@ -57,6 +58,20 @@ export function LaudoSalvo({ numero, cabecalho, usuario }: Props) {
               : "Laudo não encontrado."
           }
         />
+      </>
+    );
+  }
+  if (resultado === "exportado") {
+    return (
+      <>
+        {cabecalho}
+        <Aviso texto="Este laudo foi exportado e não pode mais ser alterado.">
+          <p>
+            <a href={caminhoPdf(numero)} target="_blank" rel="noopener">
+              Visualizar PDF
+            </a>
+          </p>
+        </Aviso>
       </>
     );
   }

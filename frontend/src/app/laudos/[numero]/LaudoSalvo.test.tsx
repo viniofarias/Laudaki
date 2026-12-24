@@ -263,6 +263,20 @@ describe("laudo salvo", () => {
   });
 });
 
+describe("laudo exportado", () => {
+  it("mostra só o aviso e o PDF, sem editor nem formulário", async () => {
+    abrirLaudo.mockResolvedValue("exportado");
+    render(tela());
+
+    expect((await screen.findByRole("alert")).textContent).toContain("não pode mais ser alterado");
+    const link = screen.getByRole("link", { name: "Visualizar PDF" });
+    expect(link.getAttribute("href")).toBe("/laudos/12/pdf");
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+});
+
 describe("laudo desatualizado", () => {
   const INAPLICAVEL: Preenchimento = { figado: { campo_removido: { placeholders: [{ dimensao: "1" }] } } };
 

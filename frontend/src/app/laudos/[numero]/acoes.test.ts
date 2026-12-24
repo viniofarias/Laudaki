@@ -58,6 +58,12 @@ describe("abrirLaudo", () => {
     await expect(abrirLaudo(12)).resolves.toBe(esperado);
   });
 
+  it("de um laudo exportado, só avisa, sem levar os dados ao navegador", async () => {
+    responder(200, { ...LAUDO, exportado: true });
+    await expect(abrirLaudo(12)).resolves.toBe("exportado");
+    expect(fetchSimulado).toHaveBeenCalledOnce();
+  });
+
   it.each([404, 500])("falha quando o template não vem: %i", async (status) => {
     responder(200, LAUDO);
     responder(status);

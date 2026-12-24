@@ -24,6 +24,7 @@ function pagina(nome: string, total = 1): PaginaLaudos {
         dataExame: "2026-01-15",
         tipoExame: "Abdome Total",
         atualizadoEm: "2026-01-16T01:30:00Z",
+        exportado: false,
       },
     ],
     total,
@@ -67,6 +68,18 @@ describe("ListaLaudos", () => {
     render(<ListaLaudos inicial={pagina("Paciente Fictício")} />);
     const link = screen.getByRole("link", { name: "Editar laudo 7" });
     expect(link.getAttribute("href")).toBe("/laudos/7");
+  });
+
+  it("laudo exportado aparece como tal e abre o PDF em nova aba, sem edição", () => {
+    const { laudos, ...resto } = pagina("Paciente Fictício");
+    render(<ListaLaudos inicial={{ ...resto, laudos: [{ ...laudos[0], exportado: true }] }} />);
+
+    expect(screen.getByText("Exportado")).toBeTruthy();
+    const link = screen.getByRole("link", { name: "Visualizar o PDF do laudo 7 em nova aba" });
+    expect(link.textContent).toBe("Visualizar");
+    expect(link.getAttribute("href")).toBe("/laudos/7/pdf");
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(screen.queryByText("Editar")).toBeNull();
   });
 
   it("não calcula a última alteração no servidor, que pode estar em outro fuso", () => {

@@ -75,6 +75,14 @@
   color: #b91c1c;
 }
 
+.pendencias {
+  max-height: 40vh;
+  margin: 12px 0 0;
+  padding-left: 20px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+
 .dadosModal {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -101,13 +109,13 @@
   margin-top: 24px;
 }
 
-.acoesModal button {
+.acoesModal :global(.btn) {
   font-size: 14px;
   font-weight: 600;
 }
 
 .botaoConfirmar,
-.botaoConfirmar:is(:hover, :active) {
+.botaoConfirmar:is(:hover, :active, :focus-visible) {
   border-color: var(--laudaki-primaria);
   background: var(--laudaki-primaria);
   color: #fff;
@@ -128,7 +136,7 @@
   background: var(--laudaki-claro);
 }
 
-.acoesModal button:focus-visible {
+.acoesModal :global(.btn):focus-visible {
   outline: 2px solid var(--laudaki-primaria);
   outline-offset: 2px;
 }

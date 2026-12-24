@@ -29,7 +29,7 @@ export interface LaudoAberto extends DadosLaudo {
   atualizadoEm: string;
 }
 
-export type ErroSalvamento = "sessao_expirada" | "recusado" | "inexistente" | "falha";
+export type ErroSalvamento = "sessao_expirada" | "recusado" | "inexistente" | "exportado" | "falha";
 
 export type ResultadoSalvamento = { numero: number } | { erro: ErroSalvamento };
 
@@ -38,7 +38,18 @@ export const MENSAGENS_DE_ERRO: Record<ErroSalvamento, string> = {
     "Sua sessão expirou. Entre novamente em outra aba e, sem fechar esta, clique em Salvar.",
   recusado: "Os dados foram recusados. Confira as informações e o texto.",
   inexistente: "Ele não foi encontrado entre os seus laudos.",
+  exportado:
+    "Ele já foi exportado e não pode mais ser alterado. Para ver o PDF, use “Visualizar” na lista de laudos.",
   falha: "Não foi possível concluir o salvamento. Tente novamente em instantes.",
+};
+
+export const MENSAGENS_DE_ERRO_NA_EXPORTACAO: Record<ErroSalvamento, string> = {
+  ...MENSAGENS_DE_ERRO,
+  sessao_expirada:
+    "Sua sessão expirou. Entre novamente em outra aba e, sem fechar esta, exporte de novo.",
+  recusado:
+    "Os dados foram recusados. Confira as informações e o texto: o PDF não aceita emojis nem alguns símbolos.",
+  falha: "Não foi possível confirmar a exportação. Tente novamente em instantes.",
 };
 
 // Mesmo limite da API.

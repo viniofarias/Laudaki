@@ -71,6 +71,18 @@
   gap: 6px;
 }
 
+/* Ação principal da tela do laudo. */
+.botaoExportar {
+  border-color: var(--laudaki-primaria);
+  background: var(--laudaki-primaria);
+}
+
+.acoes {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+}
+
 .botaoCabecalho:disabled {
   opacity: 0.6;
 }
@@ -106,7 +118,7 @@
   margin-left: 0;
 }
 
-/* A etiqueta não cabe na mesma linha: passa para a de baixo. */
+/* A etiqueta e os botões não cabem na mesma linha: passam para a de baixo. */
 @media (max-width: 1199.98px) {
   .comEtiqueta {
     flex-wrap: wrap;
@@ -119,7 +131,30 @@
     flex: 1;
   }
 
+  /* Sem a caixa, o nome e o menu ficam na primeira linha, e os botões podem ir para a outra. */
+  .comEtiqueta > .usuario {
+    display: contents;
+  }
+
+  .comEtiqueta .acoes {
+    order: 1;
+  }
+
   .comEtiqueta > .etiqueta {
+    order: 2;
+  }
+}
+
+@media (min-width: 576px) and (max-width: 1199.98px) {
+  /* Quebra de linha antes dos botões; a margem compensa o espaço entre linhas a mais. */
+  .comEtiqueta::after {
+    content: "";
+    order: 1;
+    flex-basis: 100%;
+    margin-top: -10px;
+  }
+
+  .comEtiqueta .acoes {
     order: 2;
   }
 }
@@ -148,9 +183,18 @@
     flex-basis: 100%;
   }
 
-  .comEtiqueta > .usuario {
+  .comEtiqueta .nomeUsuario {
     flex: 1;
-    justify-content: flex-end;
+    text-align: right;
+  }
+
+  .comEtiqueta .acoes {
+    flex-basis: 100%;
+  }
+
+  .comEtiqueta .acoes > * {
+    flex: auto;
+    justify-content: center;
   }
 
   .comEtiqueta > .etiqueta {
