@@ -67,7 +67,7 @@ Na tela do laudo, o item "Informações", no topo do menu lateral, reúne nome d
 
 A consulta fica na tela "Laudos", que lista número, paciente, data de nascimento, data do exame e tipo de exame.
 
-**Navegação:** um botão no cabeçalho, junto ao nome do usuário, abre uma barra lateral com "Início", "Laudos" e "Sair". "Meu perfil" e "Configurações" aparecem desabilitados, como "Em breve": não têm tela nem rota. Na tela do laudo, sair pela barra pede confirmação.
+**Navegação:** um botão no cabeçalho, junto ao nome do usuário, abre uma barra lateral com "Início", "Laudos" e "Sair". "Meu perfil" e "Configurações" aparecem desabilitados, como "Em breve": não têm tela nem rota. "Sair" é o botão de logout que antes ficava no cabeçalho. Na tela do laudo, escolher qualquer item da barra, inclusive "Sair", pede confirmação.
 
 ## 3. Escopo funcional
 
