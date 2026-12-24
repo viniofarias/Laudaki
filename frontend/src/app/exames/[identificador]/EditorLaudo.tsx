@@ -13,6 +13,8 @@ export interface ControleEditor {
   substituir(anterior: Laudo, novo: Laudo, estrutura: string): void;
   // Só rola com formulário e laudo lado a lado, e se o trecho estiver fora da área visível.
   rolarAte(estrutura: string): void;
+  // Lê o editor no momento da chamada; o React não guarda cópia do texto digitado.
+  lerConteudo(): Op[];
 }
 
 // Mesmo limite de laudo.module.css.
@@ -57,6 +59,7 @@ function criarControle(editor: Quill): ControleEditor {
       // A rolagem suave, e a exceção de `prefers-reduced-motion`, vêm do Bootstrap.
       (primeiraLinha("analise") ?? primeiraLinha("opiniao"))?.scrollIntoView({ block: "nearest" });
     },
+    lerConteudo: () => editor.getContents().ops,
   };
 }
 

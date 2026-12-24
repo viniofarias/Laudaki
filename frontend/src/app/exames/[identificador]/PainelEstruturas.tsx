@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import type { Laudo } from "../../../motor/motor";
 import type { EntradaMotor, EstruturaAnatomica } from "../../../motor/tipos";
 import { CampoAchado } from "./CampoAchado";
@@ -15,15 +16,17 @@ interface PropsFormulario {
 }
 
 interface Props extends Omit<PropsFormulario, "estrutura"> {
-  // Estrutura selecionada; ausente só se o template não tiver nenhuma.
-  identificador: string | undefined;
-  aoSelecionar: (identificador: string) => void;
+  // Estrutura selecionada; `null` é o item "Informações".
+  identificador: string | null;
+  informacoes: ReactNode;
+  aoSelecionar: (identificador: string | null) => void;
 }
 
 export function PainelEstruturas({
   laudo,
   identificador,
   desabilitado,
+  informacoes,
   aoSelecionar,
   aoAlterar,
 }: Props) {
@@ -32,7 +35,15 @@ export function PainelEstruturas({
 
   return (
     <div className={estilos.painelParametros}>
-      <nav aria-label="Estruturas anatômicas" className={estilos.estruturas}>
+      <nav aria-label="Seções do laudo" className={estilos.estruturas}>
+        <button
+          type="button"
+          className={estilos.itemEstrutura}
+          aria-current={identificador === null}
+          onClick={() => aoSelecionar(null)}
+        >
+          Informações
+        </button>
         {estruturas.map((estrutura) => (
           <button
             key={estrutura.identificador}
@@ -47,6 +58,12 @@ export function PainelEstruturas({
       </nav>
       {/* A chave recria o formulário e devolve a rolagem dele ao topo ao trocar de estrutura. */}
       <section key={identificador} className={estilos.parametros}>
+        {identificador === null ? (
+          <>
+            <h2 className={estilos.tituloParametros}>Informações</h2>
+            {informacoes}
+          </>
+        ) : null}
         {selecionada ? (
           <>
             <h2 className={estilos.tituloParametros}>Parâmetros: {selecionada.nome}</h2>

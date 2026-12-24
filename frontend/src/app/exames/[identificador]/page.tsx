@@ -4,7 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { exigirSessao } from "../../../acesso/sessao";
-import { Cabecalho } from "../Cabecalho";
+import { Cabecalho, Usuario } from "../Cabecalho";
 import { buscarTemplate, NAO_AUTENTICADO } from "../exames";
 import { AreaDeTrabalho } from "./AreaDeTrabalho";
 import estilos from "./laudo.module.css";
@@ -50,10 +50,11 @@ async function Exame({ identificador }: { identificador: string }) {
     return <Aviso texto="Exame não encontrado." />;
   }
   return (
-    <>
-      <Cabecalho item={exame.template.nome} />
-      <AreaDeTrabalho template={exame.template} />
-    </>
+    <AreaDeTrabalho
+      template={exame.template}
+      versaoTemplate={exame.versao}
+      usuario={<Usuario />}
+    />
   );
 }
 

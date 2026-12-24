@@ -28,7 +28,7 @@
 
 .marca,
 .divisorCabecalho,
-.botaoSair {
+.botaoCabecalho {
   flex-shrink: 0;
 }
 
@@ -55,7 +55,7 @@
   font-weight: 600;
 }
 
-.botaoSair {
+.botaoCabecalho {
   padding: 6px 12px;
   border: 1px solid var(--laudaki-texto-forte);
   border-radius: 6px;
@@ -65,13 +65,63 @@
   font-weight: 600;
 }
 
-.botaoSair:hover {
+.botaoSalvar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.botaoCabecalho:disabled {
+  opacity: 0.6;
+}
+
+.botaoCabecalho:hover {
   border-color: var(--laudaki-texto-suave);
 }
 
-.botaoSair:focus-visible {
+.botaoCabecalho:focus-visible {
   outline: 2px solid var(--laudaki-claro);
   outline-offset: 2px;
+}
+
+/* Situação do laudo: âmbar enquanto não salvo, verde depois. */
+.etiqueta {
+  flex-shrink: 0;
+  margin-left: auto;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #fde68a;
+  color: #78350f;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.etiqueta[data-salvo="true"] {
+  background: #a7f3d0;
+  color: #064e3b;
+}
+
+.etiqueta + .usuario {
+  margin-left: 0;
+}
+
+/* A etiqueta não cabe na mesma linha: passa para a de baixo. */
+@media (max-width: 1199.98px) {
+  .comEtiqueta {
+    flex-wrap: wrap;
+    gap: 10px 24px;
+    height: auto;
+    padding: 10px 24px;
+  }
+
+  .comEtiqueta > .itemCabecalho {
+    flex: 1;
+  }
+
+  .comEtiqueta > .etiqueta {
+    order: 2;
+  }
 }
 
 @media (max-width: 575.98px) {
@@ -82,6 +132,30 @@
 
   .cabecalho {
     padding: 0 16px;
+  }
+
+  .comEtiqueta {
+    padding: 10px 16px;
+  }
+
+  /* O nome do exame não cabe ao lado da marca: passa para a linha de baixo. */
+  .comEtiqueta > .divisorCabecalho {
+    display: none;
+  }
+
+  .comEtiqueta > .itemCabecalho {
+    order: 1;
+    flex-basis: 100%;
+  }
+
+  .comEtiqueta > .usuario {
+    flex: 1;
+    justify-content: flex-end;
+  }
+
+  .comEtiqueta > .etiqueta {
+    flex-basis: 100%;
+    text-align: center;
   }
 }
 

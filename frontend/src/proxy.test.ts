@@ -25,6 +25,20 @@ describe("proxy", () => {
     expect(resposta.headers.get("location")).toBeNull();
   });
 
+  // Sem isto, salvar com a sessão expirada tiraria da tela o laudo em edição.
+  it.each([
+    ["POST", null],
+    ["GET", "http://laudaki.teste/login"],
+  ])("sem sessão, Server Action só passa em POST: %s", (method, destino) => {
+    const resposta = proxy(
+      new NextRequest("http://laudaki.teste/exames/abdome_total", {
+        method,
+        headers: { "next-action": "id-da-acao" },
+      }),
+    );
+    expect(resposta.headers.get("location")).toBe(destino);
+  });
+
   it.each([
     ["/exames", true],
     ["/exames/abdome_total", true],

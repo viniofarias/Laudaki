@@ -1,0 +1,87 @@
+import type { Op } from "quill";
+import { criarLaudo, type EstadoCampo, type Laudo } from "../../../motor/motor";
+
+export interface Informacoes {
+  nomePaciente: string;
+  // Datas no formato do `<input type="date">`: AAAA-MM-DD, ou vazio.
+  dataNascimento: string;
+  dataExame: string;
+}
+
+export type ErrosInformacoes = Partial<Record<keyof Informacoes, string>>;
+
+// estrutura anatômica → campo → escolha, na forma das entradas do motor.
+export type Preenchimento = Record<string, Record<string, EstadoCampo>>;
+
+// Corpo de POST /laudos e de PUT /laudos/{numero}.
+export interface DadosLaudo extends Informacoes {
+  tipoExame: string;
+  versaoTemplate: number;
+  preenchimento: Preenchimento;
+  conteudo: { ops: Op[] };
+}
+
+export type ErroSalvamento = "sessao_expirada" | "recusado" | "inexistente" | "falha";
+
+export type ResultadoSalvamento = { numero: number } | { erro: ErroSalvamento };
+
+export const MENSAGENS_DE_ERRO: Record<ErroSalvamento, string> = {
+  sessao_expirada:
+    "Sua sessão expirou. Entre novamente em outra aba e, sem fechar esta, clique em Salvar.",
+  recusado: "Os dados foram recusados. Confira as informações e o texto.",
+  inexistente: "Ele não foi encontrado entre os seus laudos.",
+  falha: "Não foi possível concluir o salvamento. Tente novamente em instantes.",
+};
+
+// Mesmo limite da API.
+export const TAMANHO_MAXIMO_NOME = 200;
+
+// `toISOString` daria o dia em UTC, que à noite já é o seguinte no Brasil.
+export function hojeLocal(agora = new Date()): string {
+  const doisDigitos = (numero: number) => String(numero).padStart(2, "0");
+  return `${agora.getFullYear()}-${doisDigitos(agora.getMonth() + 1)}-${doisDigitos(agora.getDate())}`;
+}
+
+// No fuso do navegador: "23/12/2026 às 22:20".
+export function formatarDataHora(momento: Date): string {
+  const data = momento.toLocaleDateString("pt-BR");
+  const hora = momento.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  return `${data} às ${hora}`;
+}
+
+export function validarInformacoes(informacoes: Informacoes): ErrosInformacoes {
+  const { nomePaciente, dataNascimento, dataExame } = informacoes;
+  const erros: ErrosInformacoes = {};
+  const nome = nomePaciente.trim();
+
+  if (nome === "") {
+    erros.nomePaciente = "Informe o nome do paciente.";
+  } else if (nome.length > TAMANHO_MAXIMO_NOME) {
+    erros.nomePaciente = `Use até ${TAMANHO_MAXIMO_NOME} caracteres.`;
+  }
+
+  if (dataNascimento === "") {
+    erros.dataNascimento = "Informe a data de nascimento.";
+  } else if (dataExame !== "" && dataNascimento > dataExame) {
+    erros.dataNascimento = "O nascimento não pode ser posterior ao exame.";
+  }
+
+  if (dataExame === "") {
+    erros.dataExame = "Informe a data do exame.";
+  }
+
+  return erros;
+}
+
+// Só o que difere da opção padrão do template; o resto é reconstruído a partir dele.
+export function montarPreenchimento({ template, preenchimento }: Laudo): Preenchimento {
+  const padrao = criarLaudo(template).preenchimento;
+  const alterado: Preenchimento = {};
+  for (const [estrutura, campos] of Object.entries(preenchimento)) {
+    const alterados = Object.entries(campos).filter(
+      ([campo, estado]) => JSON.stringify(estado) !== JSON.stringify(padrao[estrutura][campo]),
+    );
+    if (alterados.length > 0) alterado[estrutura] = Object.fromEntries(alterados);
+  }
+  return alterado;
+}
