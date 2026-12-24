@@ -1,0 +1,54 @@
+using Laudaki.Api.Laudos.Dtos;
+using Laudaki.Api.Laudos.Services;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.IdentityModel.JsonWebTokens;
+
+namespace Laudaki.Api.Laudos.Controllers;
+
+[ApiController]
+[Authorize]
+[Route("laudos")]
+[RequestSizeLimit(TamanhoMaximoRequisicao)]
+public class LaudosController(ILaudosService servico) : ControllerBase
+{
+    private const int TamanhoMaximoRequisicao = 1024 * 1024;
+
+    [HttpPost]
+    public async Task<ActionResult<LaudoSalvoDto>> Criar(SalvarLaudoDto dados)
+    {
+        if (UsuarioDoToken() is not { } usuarioId)
+        {
+            return Unauthorized();
+        }
+
+        var resultado = await servico.CriarAsync(dados, usuarioId);
+        return resultado.Erros.Count > 0
+            ? DadosInvalidos(resultado.Erros)
+            : StatusCode(StatusCodes.Status201Created, new LaudoSalvoDto(resultado.Numero));
+    }
+
+    [HttpPut("{numero:long}")]
+    public async Task<ActionResult<LaudoSalvoDto>> Atualizar(long numero, SalvarLaudoDto dados)
+    {
+        if (UsuarioDoToken() is not { } usuarioId)
+        {
+            return Unauthorized();
+        }
+
+        var resultado = await servico.AtualizarAsync(numero, dados, usuarioId);
+        if (resultado is null)
+        {
+            return NotFound();
+        }
+
+        return resultado.Erros.Count > 0 ? DadosInvalidos(resultado.Erros) : new LaudoSalvoDto(resultado.Numero);
+    }
+
+    // O dono vem sempre do token, nunca do corpo da requisição.
+    private Guid? UsuarioDoToken() =>
+        Guid.TryParse(User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value, out var id) ? id : null;
+
+    private BadRequestObjectResult DadosInvalidos(Dictionary<string, string[]> erros) =>
+        BadRequest(new ValidationProblemDetails(erros) { Status = StatusCodes.Status400BadRequest });
+}

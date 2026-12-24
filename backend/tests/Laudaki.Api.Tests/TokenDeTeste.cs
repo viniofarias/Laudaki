@@ -12,12 +12,12 @@ public static class TokenDeTeste
 {
     public const string Chave = "chave-usada-apenas-nos-testes-automatizados";
 
-    public static string Emitir(TimeSpan? validade = null, string chave = Chave)
+    public static string Emitir(TimeSpan? validade = null, string chave = Chave, Guid? usuario = null)
     {
         var expira = DateTime.UtcNow + (validade ?? TimeSpan.FromMinutes(5));
         return new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
         {
-            Subject = new ClaimsIdentity([new Claim(JwtRegisteredClaimNames.Sub, Guid.NewGuid().ToString())]),
+            Subject = new ClaimsIdentity([new Claim(JwtRegisteredClaimNames.Sub, (usuario ?? Guid.NewGuid()).ToString())]),
             IssuedAt = expira.AddHours(-1),
             NotBefore = expira.AddHours(-1),
             Expires = expira,

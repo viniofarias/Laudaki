@@ -52,8 +52,7 @@ public class LaudakiDbContext(DbContextOptions<LaudakiDbContext> options) : DbCo
             e.Property(l => l.DataNascimento).HasColumnName("data_nascimento");
             e.Property(l => l.DataExame).HasColumnName("data_exame");
             e.Property(l => l.Preenchimento).HasColumnName("preenchimento").HasColumnType("jsonb");
-            e.Property(l => l.Analise).HasColumnName("analise");
-            e.Property(l => l.Opiniao).HasColumnName("opiniao");
+            e.Property(l => l.Conteudo).HasColumnName("conteudo").HasColumnType("jsonb");
             e.Property(l => l.CriadoEm).HasColumnName("criado_em");
             e.Property(l => l.AtualizadoEm).HasColumnName("atualizado_em");
 

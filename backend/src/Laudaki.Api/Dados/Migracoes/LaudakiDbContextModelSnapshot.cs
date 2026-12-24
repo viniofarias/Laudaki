@@ -22,7 +22,7 @@ namespace Laudaki.Api.Dados.Migracoes
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("Laudaki.Api.Acesso.Usuario", b =>
+            modelBuilder.Entity("Laudaki.Api.Acesso.Entities.Usuario", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -61,7 +61,7 @@ namespace Laudaki.Api.Dados.Migracoes
                     b.ToTable("usuarios", (string)null);
                 });
 
-            modelBuilder.Entity("Laudaki.Api.Laudos.Laudo", b =>
+            modelBuilder.Entity("Laudaki.Api.Laudos.Entities.Laudo", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
@@ -70,14 +70,14 @@ namespace Laudaki.Api.Dados.Migracoes
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
-                    b.Property<string>("Analise")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("analise");
-
                     b.Property<DateTime>("AtualizadoEm")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("atualizado_em");
+
+                    b.Property<string>("Conteudo")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("conteudo");
 
                     b.Property<DateTime>("CriadoEm")
                         .HasColumnType("timestamp with time zone")
@@ -95,11 +95,6 @@ namespace Laudaki.Api.Dados.Migracoes
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("nome_paciente");
-
-                    b.Property<string>("Opiniao")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("opiniao");
 
                     b.Property<string>("Preenchimento")
                         .IsRequired()
@@ -127,7 +122,7 @@ namespace Laudaki.Api.Dados.Migracoes
                     b.ToTable("laudos", (string)null);
                 });
 
-            modelBuilder.Entity("Laudaki.Api.Laudos.TipoExame", b =>
+            modelBuilder.Entity("Laudaki.Api.Laudos.Entities.TipoExame", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -166,15 +161,15 @@ namespace Laudaki.Api.Dados.Migracoes
                     b.ToTable("tipos_exame", (string)null);
                 });
 
-            modelBuilder.Entity("Laudaki.Api.Laudos.Laudo", b =>
+            modelBuilder.Entity("Laudaki.Api.Laudos.Entities.Laudo", b =>
                 {
-                    b.HasOne("Laudaki.Api.Laudos.TipoExame", "TipoExame")
+                    b.HasOne("Laudaki.Api.Laudos.Entities.TipoExame", "TipoExame")
                         .WithMany()
                         .HasForeignKey("TipoExameId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Laudaki.Api.Acesso.Usuario", "Usuario")
+                    b.HasOne("Laudaki.Api.Acesso.Entities.Usuario", "Usuario")
                         .WithMany()
                         .HasForeignKey("UsuarioId")
                         .OnDelete(DeleteBehavior.Restrict)

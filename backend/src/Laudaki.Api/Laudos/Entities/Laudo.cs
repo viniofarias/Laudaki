@@ -14,8 +14,9 @@ public class Laudo
     public DateOnly DataNascimento { get; set; }
     public DateOnly DataExame { get; set; }
     public required string Preenchimento { get; set; }
-    public required string Analise { get; set; }
-    public required string Opiniao { get; set; }
+
+    // Texto inteiro do editor, no formato Delta do Quill.
+    public required string Conteudo { get; set; }
     public DateTime CriadoEm { get; set; }
     public DateTime AtualizadoEm { get; set; }
 }

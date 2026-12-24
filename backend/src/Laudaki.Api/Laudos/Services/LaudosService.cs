@@ -1,0 +1,88 @@
+using Laudaki.Api.Laudos.Dtos;
+using Laudaki.Api.Laudos.Entities;
+using Laudaki.Api.Laudos.Repositories;
+
+namespace Laudaki.Api.Laudos.Services;
+
+public class LaudosService(ILaudosRepository laudos, ITiposExameRepository tiposExame) : ILaudosService
+{
+    public async Task<ResultadoSalvamento> CriarAsync(SalvarLaudoDto dados, Guid usuarioId)
+    {
+        var erros = ValidacaoLaudo.Validar(dados);
+        if (erros.Count > 0)
+        {
+            return new ResultadoSalvamento(0, erros);
+        }
+
+        var tipoExame = await tiposExame.BuscarPorIdentificadorAsync(dados.TipoExame!);
+        if (tipoExame is null)
+        {
+            return Recusar("tipoExame", "Tipo de exame inexistente.");
+        }
+
+        // Aceita versão anterior: o template pode ter sido atualizado com a tela já aberta.
+        if (dados.VersaoTemplate < 1 || dados.VersaoTemplate > tipoExame.Versao)
+        {
+            return Recusar("versaoTemplate", "Versão do template inexistente.");
+        }
+
+        var agora = DateTime.UtcNow;
+        var laudo = new Laudo
+        {
+            TipoExameId = tipoExame.Id,
+            VersaoTemplate = dados.VersaoTemplate!.Value,
+            UsuarioId = usuarioId,
+            NomePaciente = "",
+            Preenchimento = "",
+            Conteudo = "",
+            CriadoEm = agora,
+        };
+        Preencher(laudo, dados, agora);
+        laudos.Adicionar(laudo);
+        await laudos.SalvarAsync();
+        return new ResultadoSalvamento(laudo.Id, []);
+    }
+
+    public async Task<ResultadoSalvamento?> AtualizarAsync(long numero, SalvarLaudoDto dados, Guid usuarioId)
+    {
+        var laudo = await laudos.BuscarAsync(numero, usuarioId);
+        if (laudo is null)
+        {
+            return null;
+        }
+
+        var erros = ValidacaoLaudo.Validar(dados);
+        if (erros.Count > 0)
+        {
+            return new ResultadoSalvamento(0, erros);
+        }
+
+        // O preenchimento só faz sentido com o template em que foi feito.
+        if (dados.TipoExame != laudo.TipoExame!.Identificador)
+        {
+            return Recusar("tipoExame", "O tipo de exame não é o do laudo salvo.");
+        }
+
+        if (dados.VersaoTemplate != laudo.VersaoTemplate)
+        {
+            return Recusar("versaoTemplate", "A versão do template não é a do laudo salvo.");
+        }
+
+        Preencher(laudo, dados, DateTime.UtcNow);
+        await laudos.SalvarAsync();
+        return new ResultadoSalvamento(laudo.Id, []);
+    }
+
+    private static void Preencher(Laudo laudo, SalvarLaudoDto dados, DateTime agora)
+    {
+        laudo.NomePaciente = dados.NomePaciente!.Trim();
+        laudo.DataNascimento = dados.DataNascimento!.Value;
+        laudo.DataExame = dados.DataExame!.Value;
+        laudo.Preenchimento = dados.Preenchimento!.Value.GetRawText();
+        laudo.Conteudo = dados.Conteudo!.Value.GetRawText();
+        laudo.AtualizadoEm = agora;
+    }
+
+    private static ResultadoSalvamento Recusar(string campo, string mensagem) =>
+        new(0, new Dictionary<string, string[]> { [campo] = [mensagem] });
+}

@@ -18,7 +18,7 @@ public class EsquemaBancoTests(BancoMigradoFixture banco) : IClassFixture<BancoM
         [
             ("id", "bigint"), ("tipo_exame_id", Inteiro), ("versao_template", Inteiro), ("usuario_id", "uuid"),
             ("nome_paciente", Texto), ("data_nascimento", "date"), ("data_exame", "date"),
-            ("preenchimento", "jsonb"), ("analise", Texto), ("opiniao", Texto),
+            ("preenchimento", "jsonb"), ("conteudo", "jsonb"),
             ("criado_em", DataHora), ("atualizado_em", DataHora),
         ],
         ["usuarios"] =
