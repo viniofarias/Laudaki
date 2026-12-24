@@ -59,7 +59,14 @@ describe("ListaLaudos", () => {
       "15/01/2026",
       "Abdome Total",
       "15/01/2026 às 22:30",
+      "Editar",
     ]);
+  });
+
+  it("cada laudo tem um botão de editar, com só o número no endereço", () => {
+    render(<ListaLaudos inicial={pagina("Paciente Fictício")} />);
+    const link = screen.getByRole("link", { name: "Editar laudo 7" });
+    expect(link.getAttribute("href")).toBe("/laudos/7");
   });
 
   it("não calcula a última alteração no servidor, que pode estar em outro fuso", () => {

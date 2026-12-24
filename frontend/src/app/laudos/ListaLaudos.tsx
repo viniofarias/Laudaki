@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   useEffect,
@@ -245,6 +246,7 @@ function Tabela({ laudos }: { laudos: LaudoListado[] }) {
             <th scope="col">Data do exame</th>
             <th scope="col">Tipo de exame</th>
             <th scope="col">Última alteração</th>
+            <th scope="col">Ações</th>
           </tr>
         </thead>
         <tbody>
@@ -257,6 +259,16 @@ function Tabela({ laudos }: { laudos: LaudoListado[] }) {
               <td className={estilos.texto}>{laudo.tipoExame}</td>
               <td>
                 <DataHoraLocal instante={laudo.atualizadoEm} />
+              </td>
+              <td>
+                {/* O link cobre a linha inteira (via ::after). */}
+                <Link
+                  href={`/laudos/${laudo.numero}`}
+                  aria-label={`Editar laudo ${laudo.numero}`}
+                  className={`btn btn-sm ${estilos.botaoSecundario} ${estilos.linkLaudo}`}
+                >
+                  Editar
+                </Link>
               </td>
             </tr>
           ))}
