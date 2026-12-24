@@ -36,8 +36,7 @@ Um registro por tipo de exame.
 | `data_nascimento` | data | |
 | `data_exame` | data | |
 | `preenchimento` | jsonb | Escolhas feitas no formulário (ver 3.1) |
-| `analise` | texto | Texto final da Análise, como foi gerado |
-| `opiniao` | texto | Texto final da Opinião, como foi gerado |
+| `conteudo` | jsonb | Conteúdo inteiro do editor, no formato do Quill (Delta), como foi salvo |
 | `criado_em`, `atualizado_em` | data e hora | |
 
 ### 2.3. `usuarios`
@@ -57,9 +56,12 @@ Um registro por tipo de exame.
 
 - O laudo pertence ao usuário que o criou. Toda leitura e toda busca é restrita a ele.
 - O número sequencial identifica o laudo, mas não autoriza o acesso a ele.
-- `analise` e `opiniao` guardam o que foi gerado e entregue. O `preenchimento` permite reconstruir o formulário e o laudo ao editar.
+- `conteudo` guarda o texto inteiro do editor, com a formatação e as edições manuais, sem HTML. A Análise e a Opinião não são separadas em colunas. O `preenchimento` permite reconstruir o formulário e o laudo ao editar.
 - O `preenchimento` guarda as escolhas do usuário por estrutura anatômica e campo, com os mesmos identificadores do template e a mesma forma das entradas do motor. Reconstruir é reaplicar essas escolhas ao motor, sobre o template. O que não está no `preenchimento` fica na opção normal do template.
 - Dados do paciente: somente nome e data de nascimento. Sexo e médico solicitante não entram.
+- Nome do paciente, data de nascimento e data do exame são obrigatórios para salvar.
+- O primeiro "Salvar" cria o laudo; os seguintes, na mesma tela, atualizam o mesmo registro.
+- "Salvar" aceita marcações `{nome}` não preenchidas. "Salvar e Exportar PDF" bloqueia e lista o que falta.
 - Há duas ações de gravação: "Salvar" e "Salvar e Exportar PDF". O laudo não tem situação (rascunho ou finalizado) e pode ser editado depois de salvo.
 - Edição por hidratação do formulário (funcionalidade futura): reabrir o laudo restaura o formulário a partir do `preenchimento`, e o texto é gerado de novo. Alterações manuais feitas no texto se perdem, e o sistema avisa o usuário antes.
 - Laudo desatualizado é aquele cuja `versao_template` difere da `versao` atual do seu tipo de exame. Ele não é reaberto por hidratação: só pode ser visualizado e ter o texto editado manualmente.
@@ -98,4 +100,4 @@ Um registro por tipo de exame.
 
 ## 4. Em aberto
 
-- Formato em que `analise` e `opiniao` guardam a formatação feita no editor de texto. Decidir na tarefa de salvar o laudo.
+Nenhum ponto em aberto no momento.

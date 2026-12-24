@@ -63,6 +63,8 @@ Após finalizar o exame, o usuário poderá:
 - Pesquisar e aplicar filtros para localizar um laudo entre os registros existentes.
 - Excluir os próprios laudos salvos.
 
+Na tela do laudo, o item "Informações", no topo do menu lateral, reúne nome do paciente, data de nascimento e data do exame (preenchida com o dia atual). Os três são obrigatórios para salvar e não entram no texto do editor; aparecerão no cabeçalho do PDF. Marcações não preenchidas não impedem salvar, mas impedem exportar. O laudo não tem situação, então não há botão "Finalizar".
+
 ## 3. Escopo funcional
 
 ### 3.1. Requisitos centrais
