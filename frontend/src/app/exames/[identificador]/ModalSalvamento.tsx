@@ -1,7 +1,13 @@
 "use client";
 
 import { useId, type ReactNode } from "react";
-import { MENSAGENS_DE_ERRO, type ErroSalvamento, type Informacoes } from "./salvamento";
+import { abrirModal } from "../abrirModal";
+import {
+  formatarData,
+  MENSAGENS_DE_ERRO,
+  type ErroSalvamento,
+  type Informacoes,
+} from "./salvamento";
 import estilos from "./laudo.module.css";
 
 export type EtapaSalvamento =
@@ -18,14 +24,8 @@ interface Props {
   aoFechar: () => void;
 }
 
-// Fora do componente para ter identidade estável: rodam só ao montar e ao desmontar.
-function abrirModal(modal: HTMLDialogElement) {
-  modal.showModal();
-  // Fechar antes de sair da página devolve o foco ao botão que abriu a modal.
-  return () => modal.close();
-}
-
 // Os botões somem durante o envio; o foco vai para o título, que também é lido em voz alta.
+// Fora do componente para ter identidade estável: roda só ao montar.
 function focar(titulo: HTMLElement | null) {
   titulo?.focus();
 }
@@ -91,11 +91,6 @@ export function ModalSalvamento({ etapa, numero, informacoes, aoConfirmar, aoFec
       ) : null}
     </dialog>
   );
-}
-
-// AAAA-MM-DD para DD/MM/AAAA, sem passar por Date, que aplicaria o fuso.
-function formatarData(data: string): string {
-  return data.split("-").reverse().join("/");
 }
 
 function Titulo({ id, children }: { id: string; children: ReactNode }) {

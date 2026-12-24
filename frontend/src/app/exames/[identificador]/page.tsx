@@ -53,7 +53,7 @@ async function Exame({ identificador }: { identificador: string }) {
     <AreaDeTrabalho
       template={exame.template}
       versaoTemplate={exame.versao}
-      usuario={<Usuario />}
+      usuario={<Usuario confirmarSaida />}
     />
   );
 }

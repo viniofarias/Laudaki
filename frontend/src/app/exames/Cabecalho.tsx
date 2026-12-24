@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { exigirSessao } from "../../acesso/sessao";
+import { MenuLateral } from "./MenuLateral";
 import { MolduraCabecalho } from "./MolduraCabecalho";
 import estilos from "./exames.module.css";
 
@@ -7,19 +8,13 @@ export function Cabecalho({ item }: { item?: string }) {
   return <MolduraCabecalho item={item} usuario={<Usuario />} />;
 }
 
-export function Usuario() {
+export function Usuario({ confirmarSaida }: { confirmarSaida?: boolean }) {
   return (
     <>
       <Suspense fallback={null}>
         <NomeUsuario />
       </Suspense>
-      {/* Formulário comum, sem Server Action: a página recarrega por inteiro e nenhuma tela
-          anterior, com o laudo, fica guardada na memória do Next. */}
-      <form action="/sair" method="post">
-        <button type="submit" className={estilos.botaoCabecalho}>
-          Sair
-        </button>
-      </form>
+      <MenuLateral confirmarSaida={confirmarSaida} />
     </>
   );
 }

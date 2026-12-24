@@ -389,3 +389,92 @@
   color: var(--laudaki-texto-suave);
   font-size: 15px;
 }
+
+/* Barra lateral: continuação do cabeçalho, do lado do botão que a abre. */
+.botaoMenu {
+  display: flex;
+  padding: 6px;
+}
+
+.barraLateral {
+  width: min(300px, 85vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 0;
+  background: var(--laudaki-texto);
+  color: var(--laudaki-claro);
+}
+
+.barraLateral::backdrop {
+  background: rgba(15, 23, 42, 0.5);
+}
+
+.conteudoBarra {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.topoBarra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  padding: 0 16px 0 24px;
+  border-bottom: 1px solid var(--laudaki-texto-forte);
+}
+
+.itensBarra {
+  margin: 0;
+  padding: 12px;
+  list-style: none;
+}
+
+.rodapeBarra {
+  margin-top: auto;
+  padding: 12px;
+  border-top: 1px solid var(--laudaki-texto-forte);
+}
+
+.itemBarra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--laudaki-claro);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+}
+
+.itemBarra:hover:not(:disabled) {
+  background: #1e293b;
+}
+
+.itemBarra[aria-current="page"],
+.itemBarra[aria-current="page"]:hover {
+  background: var(--laudaki-primaria);
+}
+
+.itemBarra:disabled {
+  color: var(--laudaki-texto-fraco);
+}
+
+.itemBarra:focus-visible {
+  outline: 2px solid var(--laudaki-claro);
+  outline-offset: -2px;
+}
+
+.emBreve {
+  font-size: 12px;
+  font-weight: 500;
+}
