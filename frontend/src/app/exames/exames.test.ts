@@ -4,6 +4,7 @@ import {
   dividirEstruturas,
   filtrarExames,
   listarExames,
+  NAO_AUTENTICADO,
   type Exame,
 } from "./exames";
 
@@ -74,6 +75,8 @@ describe("dividirEstruturas", () => {
 describe("consultas à API", () => {
   const fetchSimulado = vi.fn<typeof fetch>();
   const erroNoLog = vi.fn();
+  const TOKEN = "token-de-teste";
+  const AUTORIZACAO = { headers: { Authorization: `Bearer ${TOKEN}` } };
 
   beforeEach(() => {
     vi.stubEnv("API_URL", "http://api.teste");
@@ -93,22 +96,22 @@ describe("consultas à API", () => {
     const exames = [exame("abdome_total", "Ultrassonografia de Abdome Total")];
     fetchSimulado.mockResolvedValue(new Response(JSON.stringify(exames), { status: 200 }));
 
-    await expect(listarExames()).resolves.toEqual(exames);
-    expect(fetchSimulado).toHaveBeenCalledWith("http://api.teste/exames");
+    await expect(listarExames(TOKEN)).resolves.toEqual(exames);
+    expect(fetchSimulado).toHaveBeenCalledWith("http://api.teste/exames", AUTORIZACAO);
     expect(erroNoLog).not.toHaveBeenCalled();
   });
 
   it("devolve null e registra no log quando a API responde com erro HTTP", async () => {
     fetchSimulado.mockResolvedValue(new Response(null, { status: 500 }));
 
-    await expect(listarExames()).resolves.toBeNull();
+    await expect(listarExames(TOKEN)).resolves.toBeNull();
     expect(erroNoLog).toHaveBeenCalled();
   });
 
   it("devolve null e registra no log quando a requisição falha na rede", async () => {
     fetchSimulado.mockRejectedValue(new TypeError("fetch failed"));
 
-    await expect(listarExames()).resolves.toBeNull();
+    await expect(listarExames(TOKEN)).resolves.toBeNull();
     expect(erroNoLog).toHaveBeenCalled();
   });
 
@@ -124,27 +127,38 @@ describe("consultas à API", () => {
     };
     fetchSimulado.mockResolvedValue(new Response(JSON.stringify(exame), { status: 200 }));
 
-    await expect(buscarTemplate("abdome_total")).resolves.toEqual(exame);
-    expect(fetchSimulado).toHaveBeenCalledExactlyOnceWith("http://api.teste/exames/abdome_total");
+    await expect(buscarTemplate("abdome_total", TOKEN)).resolves.toEqual(exame);
+    expect(fetchSimulado).toHaveBeenCalledExactlyOnceWith(
+      "http://api.teste/exames/abdome_total",
+      AUTORIZACAO,
+    );
+  });
+
+  it("distingue token recusado de falha da API", async () => {
+    fetchSimulado.mockImplementation(async () => new Response(null, { status: 401 }));
+
+    await expect(listarExames(TOKEN)).resolves.toBe(NAO_AUTENTICADO);
+    await expect(buscarTemplate("pelvica", TOKEN)).resolves.toBe(NAO_AUTENTICADO);
+    expect(erroNoLog).not.toHaveBeenCalled();
   });
 
   it("distingue exame inexistente de falha da API", async () => {
     fetchSimulado.mockResolvedValueOnce(new Response(null, { status: 404 }));
-    await expect(buscarTemplate("pelvica")).resolves.toBe("inexistente");
+    await expect(buscarTemplate("pelvica", TOKEN)).resolves.toBe("inexistente");
     expect(erroNoLog).not.toHaveBeenCalled();
 
     fetchSimulado.mockResolvedValueOnce(new Response(null, { status: 500 }));
-    await expect(buscarTemplate("pelvica")).resolves.toBeNull();
+    await expect(buscarTemplate("pelvica", TOKEN)).resolves.toBeNull();
 
     fetchSimulado.mockRejectedValueOnce(new TypeError("fetch failed"));
-    await expect(buscarTemplate("pelvica")).resolves.toBeNull();
+    await expect(buscarTemplate("pelvica", TOKEN)).resolves.toBeNull();
     expect(erroNoLog).toHaveBeenCalledTimes(2);
   });
 
   it.each(["", ".", "..", "a/b", "..%2Fhealth", "a?x=1", "a#b", "a\\b"])(
     "não chama a API com identificador fora do formato: '%s'",
     async (identificador) => {
-      await expect(buscarTemplate(identificador)).resolves.toBe("inexistente");
+      await expect(buscarTemplate(identificador, TOKEN)).resolves.toBe("inexistente");
       expect(fetchSimulado).not.toHaveBeenCalled();
     },
   );

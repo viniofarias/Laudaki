@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useState, type FormEvent } from "react";
+import { useActionState, useLayoutEffect, useState, type FormEvent } from "react";
+import { entrar } from "./acoes";
 import { validarLogin } from "./validacao";
 import estilos from "./login.module.css";
 
@@ -10,18 +11,21 @@ export function LoginForm() {
   const [senha, setSenha] = useState("");
   const [mostrarSenha, setMostrarSenha] = useState(false);
   const [tentouEnviar, setTentouEnviar] = useState(false);
+  const [erroLogin, acao, enviando] = useActionState(entrar, null);
+
+  // O Next mantém a tela oculta depois de navegar; a senha não pode ficar guardada nela.
+  useLayoutEffect(() => () => setSenha(""), []);
 
   // Erros só aparecem depois da primeira tentativa e se atualizam enquanto o usuário corrige.
   const erros = tentouEnviar ? validarLogin({ email, senha }) : {};
 
   function enviar(evento: FormEvent<HTMLFormElement>) {
-    evento.preventDefault();
-    // Sem autenticação nesta etapa: não chama o backend nem navega.
     setTentouEnviar(true);
+    if (Object.keys(validarLogin({ email, senha })).length > 0) evento.preventDefault();
   }
 
   return (
-    <form noValidate onSubmit={enviar}>
+    <form noValidate action={acao} onSubmit={enviar}>
       <div className="mb-3">
         <label htmlFor="login-email" className={estilos.rotulo}>
           E-mail
@@ -30,6 +34,7 @@ export function LoginForm() {
           <Image src="/icons/mail.svg" alt="" width={16} height={16} className={estilos.iconeCampo} />
           <input
             id="login-email"
+            name="email"
             type="email"
             autoComplete="email"
             placeholder="seu@email.com"
@@ -47,7 +52,7 @@ export function LoginForm() {
         ) : null}
       </div>
 
-      <div className="mb-2">
+      <div className="mb-4">
         <label htmlFor="login-senha" className={estilos.rotulo}>
           Senha
         </label>
@@ -55,6 +60,7 @@ export function LoginForm() {
           <Image src="/icons/lock.svg" alt="" width={16} height={16} className={estilos.iconeCampo} />
           <input
             id="login-senha"
+            name="senha"
             type={mostrarSenha ? "text" : "password"}
             autoComplete="current-password"
             placeholder="••••••••"
@@ -86,14 +92,14 @@ export function LoginForm() {
         ) : null}
       </div>
 
-      <div className="d-flex justify-content-end mb-4">
-        <button type="button" className={estilos.link}>
-          Esqueci minha senha
-        </button>
-      </div>
+      {erroLogin && !enviando ? (
+        <div role="alert" className="alert alert-danger py-2 small">
+          {erroLogin}
+        </div>
+      ) : null}
 
-      <button type="submit" className={`btn w-100 ${estilos.botaoPrimario}`}>
-        Entrar
+      <button type="submit" disabled={enviando} className={`btn w-100 ${estilos.botaoPrimario}`}>
+        {enviando ? "Entrando..." : "Entrar"}
       </button>
     </form>
   );

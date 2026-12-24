@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { Lora } from "next/font/google";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { exigirSessao } from "../../../acesso/sessao";
 import { Cabecalho } from "../Cabecalho";
-import { buscarTemplate } from "../exames";
+import { buscarTemplate, NAO_AUTENTICADO } from "../exames";
 import { AreaDeTrabalho } from "./AreaDeTrabalho";
 import estilos from "./laudo.module.css";
 
@@ -37,8 +39,10 @@ export default function LaudoPage({ params }: PageProps<"/exames/[identificador]
 }
 
 async function Exame({ identificador }: { identificador: string }) {
-  const exame = await buscarTemplate(identificador);
+  const { token } = await exigirSessao();
+  const exame = await buscarTemplate(identificador, token);
 
+  if (exame === NAO_AUTENTICADO) redirect("/login");
   if (exame === null) {
     return <Aviso texto="Não foi possível carregar o exame. Tente novamente em instantes." />;
   }

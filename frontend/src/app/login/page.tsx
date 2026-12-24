@@ -7,12 +7,6 @@ export const metadata: Metadata = {
   title: "Entrar · Laudaki",
 };
 
-const DESTAQUES = [
-  { icone: "/icons/check-circle.svg", texto: "CFM padronizado" },
-  { icone: "/icons/shield.svg", texto: "LGPD compliant" },
-  { icone: "/icons/zap.svg", texto: "Exportação instantânea" },
-];
-
 function Marca({ clara }: { clara: boolean }) {
   return (
     <div className="d-flex align-items-center gap-2">
@@ -50,14 +44,10 @@ export default function LoginPage() {
             <p className={estilos.painelTexto}>
               Parametrize, gere e exporte laudos médicos padronizados em segundos.
             </p>
-            <ul className={estilos.destaques}>
-              {DESTAQUES.map(({ icone, texto }) => (
-                <li key={texto}>
-                  <Image src={icone} alt="" width={14} height={14} />
-                  {texto}
-                </li>
-              ))}
-            </ul>
+            <p className={estilos.destaque}>
+              <Image src="/icons/zap.svg" alt="" width={14} height={14} />
+              Exportação instantânea
+            </p>
           </div>
         </section>
 
@@ -74,16 +64,8 @@ export default function LoginPage() {
 
             <LoginForm />
 
-            <div className={estilos.divisor}>
-              <span>ou</span>
-            </div>
-
-            <button type="button" className={`btn w-100 ${estilos.botaoSecundario}`}>
-              Criar conta
-            </button>
-
             <footer className={estilos.rodape}>
-              © 2025 Laudaki •{" "}
+              © 2026 Laudaki •{" "}
               <button type="button" className={estilos.linkRodape}>
                 Termos de Uso
               </button>{" "}

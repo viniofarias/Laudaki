@@ -26,6 +26,65 @@
   font-weight: 700;
 }
 
+.marca,
+.divisorCabecalho,
+.botaoSair {
+  flex-shrink: 0;
+}
+
+/* Em telas estreitas, o item e o nome são cortados para caber em uma linha. */
+.itemCabecalho,
+.nomeUsuario {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.usuario {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  margin-left: auto;
+}
+
+.nomeUsuario {
+  color: var(--laudaki-claro);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.botaoSair {
+  padding: 6px 12px;
+  border: 1px solid var(--laudaki-texto-forte);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--laudaki-claro);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.botaoSair:hover {
+  border-color: var(--laudaki-texto-suave);
+}
+
+.botaoSair:focus-visible {
+  outline: 2px solid var(--laudaki-claro);
+  outline-offset: 2px;
+}
+
+@media (max-width: 575.98px) {
+  .cabecalho,
+  .usuario {
+    gap: 12px;
+  }
+
+  .cabecalho {
+    padding: 0 16px;
+  }
+}
+
 .conteudo {
   padding-top: 32px;
   padding-bottom: 48px;

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { connection } from "next/server";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { exigirSessao } from "../../acesso/sessao";
 import { Cabecalho } from "./Cabecalho";
-import { listarExames } from "./exames";
+import { listarExames, NAO_AUTENTICADO } from "./exames";
 import { SelecaoExame } from "./SelecaoExame";
 import estilos from "./exames.module.css";
 
@@ -30,10 +31,11 @@ export default function ExamesPage() {
 }
 
 async function ListaExames() {
-  // Adia a consulta para a requisição: a API não está no ar durante o build.
-  await connection();
-  const exames = await listarExames();
+  // Ler a sessão também adia a consulta para a requisição: a API não está no ar durante o build.
+  const { token } = await exigirSessao();
+  const exames = await listarExames(token);
 
+  if (exames === NAO_AUTENTICADO) redirect("/login");
   if (exames === null) {
     return (
       <p className={estilos.semResultado}>

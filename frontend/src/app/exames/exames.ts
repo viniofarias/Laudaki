@@ -12,10 +12,20 @@ export type Exame = {
   estruturas: EstruturaAnatomica[];
 };
 
-export async function listarExames(): Promise<Exame[] | null> {
+// A API recusou o token: a página redireciona para o login.
+export const NAO_AUTENTICADO = "nao_autenticado";
+
+function autorizacao(token: string): RequestInit {
+  return { headers: { Authorization: `Bearer ${token}` } };
+}
+
+export async function listarExames(
+  token: string,
+): Promise<Exame[] | typeof NAO_AUTENTICADO | null> {
   // `null` indica falha: a página mostra uma mensagem amigável e o detalhe fica no log do servidor.
   try {
-    const resposta = await fetch(`${process.env.API_URL}/exames`);
+    const resposta = await fetch(`${process.env.API_URL}/exames`, autorizacao(token));
+    if (resposta.status === 401) return NAO_AUTENTICADO;
     if (!resposta.ok) {
       console.error(`GET /exames respondeu com status ${resposta.status}`);
       return null;
@@ -38,12 +48,17 @@ const FORMATO_IDENTIFICADOR = /^[a-z0-9_]+$/;
 
 export async function buscarTemplate(
   identificador: string,
-): Promise<TemplateExame | "inexistente" | null> {
+  token: string,
+): Promise<TemplateExame | "inexistente" | typeof NAO_AUTENTICADO | null> {
   // O valor vem da URL. Só codificá-lo não basta: ".." passaria e mudaria o caminho da chamada.
   if (!FORMATO_IDENTIFICADOR.test(identificador)) return "inexistente";
 
   try {
-    const resposta = await fetch(`${process.env.API_URL}/exames/${identificador}`);
+    const resposta = await fetch(
+      `${process.env.API_URL}/exames/${identificador}`,
+      autorizacao(token),
+    );
+    if (resposta.status === 401) return NAO_AUTENTICADO;
     if (resposta.status === 404) return "inexistente";
     if (!resposta.ok) {
       console.error(`GET /exames/${identificador} respondeu com status ${resposta.status}`);
