@@ -81,6 +81,7 @@ Um registro por tipo de exame.
 - Senha somente como hash, com o algoritmo padrão do framework de autenticação. Nunca em texto, log ou resposta da API.
 - Não há perfis diferentes por enquanto.
 - Sem cadastro pelo sistema no protótipo: os usuários são criados por carga manual.
+- Em desenvolvimento, a carga manual é um usuário criado ao subir a API, com e-mail, senha e nome lidos do `.env`. Se ele já existe, senha e nome são atualizados.
 
 ### 3.4. Busca de laudos
 

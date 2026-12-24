@@ -217,6 +217,16 @@ O projeto deverá possuir dois ambientes distintos:
 - **SQL Injection:** o banco é acessado só pelo EF Core, com consultas parametrizadas. Nenhum SQL é montado por concatenação.
 - O backend valida o que recebe e não confia em restrições feitas no frontend.
 
+### 4.11. Autenticação
+
+- Login por e-mail e senha. A API emite um token JWT válido por 8 horas, sem renovação automática, e o Next.js o guarda em cookie `HttpOnly`.
+- Senha com o `PasswordHasher` do ASP.NET, sem o Identity completo.
+- Protegidos: as telas de exames e os endpoints `/exames`. `/health` e o login ficam abertos.
+- A falha de login tem a mesma mensagem para e-mail inexistente, senha errada e usuário inativo.
+- O cabeçalho mostra o nome do usuário e o botão "Sair".
+- Não há cadastro nem recuperação de senha pelo sistema.
+- Antes da produção é obrigatório limitar as tentativas de login e definir como criar usuários.
+
 ## 5. Diretrizes para o desenvolvimento assistido por IA
 
 As decisões e os requisitos descritos neste documento devem servir como contexto para o desenvolvimento do projeto com o Claude Code.
